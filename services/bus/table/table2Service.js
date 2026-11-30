@@ -5,6 +5,8 @@ const getTable2BySubmission = async ({ submissionId, userId }) => {
     submissionId,
     userId,
   }).lean();
+  
+
 
   if (!table2) {
     return null;
