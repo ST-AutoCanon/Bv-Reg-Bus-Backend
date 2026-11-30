@@ -130,6 +130,7 @@ const getTableFields = (modelKey) => {
  * Store clause metadata separately under _clauseNumbers
  * so existing consumers of field values are not changed.
  */
+
 const buildTableData = (values, modelKey) => {
   const tableData = {};
   const clauseNumbers = {};
@@ -148,9 +149,28 @@ const buildTableData = (values, modelKey) => {
       clauseNumbers[subCategoryId] = {};
     }
 
-    const value = values?.[subCategoryId]?.[fieldName];
+    const sourceValues = values?.[subCategoryId] ?? {};
 
-    tableData[subCategoryId][fieldName] = value ?? "";
+    // Preserve base and variant values when supplied.
+    const baseValue = sourceValues[`${fieldName}_base`];
+    const variant1Value = sourceValues[`${fieldName}_variant1`];
+    const variant2Value = sourceValues[`${fieldName}_variant2`];
+
+    // Keep compatibility with fields that use a single value.
+    const normalValue = sourceValues[fieldName];
+
+    if (
+      baseValue !== undefined ||
+      variant1Value !== undefined ||
+      variant2Value !== undefined
+    ) {
+      tableData[subCategoryId][fieldName] = baseValue ?? "";
+      tableData[subCategoryId][`${fieldName}_base`] = baseValue ?? "";
+      tableData[subCategoryId][`${fieldName}_variant1`] = variant1Value ?? "";
+      tableData[subCategoryId][`${fieldName}_variant2`] = variant2Value ?? "";
+    } else {
+      tableData[subCategoryId][fieldName] = normalValue ?? "";
+    }
 
     clauseNumbers[subCategoryId][fieldName] = mappings.map((mapping) => ({
       tableId: mapping.tableId,
@@ -163,6 +183,7 @@ const buildTableData = (values, modelKey) => {
     _clauseNumbers: clauseNumbers,
   };
 };
+
 
 /*
 |--------------------------------------------------------------------------
@@ -236,6 +257,12 @@ const syncOneTable = async ({ submissionId, userId, values, tableId }) => {
 
   const data = buildTableData(values, tableId);
 
+
+  if (tableId === "T2") {
+  console.log("========== FINAL T2 DATA ==========");
+  console.log(JSON.stringify(data?.["vbd-1"], null, 2));
+  console.log("===================================");
+}
   const completionPercentage = calculateTableCompletion(values, tableId);
 
   const status = getTableStatus(completionPercentage);

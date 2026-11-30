@@ -164,6 +164,7 @@ const buildEmptyForm = () => {
 |--------------------------------------------------------------------------
 */
 
+
 const mergeFormValues = (target, incoming) => {
   if (!isPlainObject(incoming)) return;
 
@@ -172,25 +173,45 @@ const mergeFormValues = (target, incoming) => {
 
     const subCategoryId = field.subCategoryId;
     const fieldName = field.name;
-    const incomingSubCategory = incoming[subCategoryId];
 
-    if (!isPlainObject(incomingSubCategory)) continue;
-
-    if (
-      !Object.prototype.hasOwnProperty.call(
-        incomingSubCategory,
-        fieldName
-      )
-    ) {
-      continue;
-    }
+    // Support both nested values and flat incoming field values.
+    const incomingSubCategory = isPlainObject(incoming[subCategoryId])
+      ? incoming[subCategoryId]
+      : incoming;
 
     if (!target[subCategoryId]) {
       target[subCategoryId] = {};
     }
 
-    target[subCategoryId][fieldName] =
-      incomingSubCategory[fieldName];
+    // Merge the normal field value.
+    if (
+      Object.prototype.hasOwnProperty.call(
+        incomingSubCategory,
+        fieldName
+      )
+    ) {
+      target[subCategoryId][fieldName] =
+        incomingSubCategory[fieldName];
+    }
+
+    // Merge the technology matrix values.
+    const variantKeys = [
+      `${fieldName}_base`,
+      `${fieldName}_variant1`,
+      `${fieldName}_variant2`,
+    ];
+
+    for (const variantKey of variantKeys) {
+      if (
+        Object.prototype.hasOwnProperty.call(
+          incomingSubCategory,
+          variantKey
+        )
+      ) {
+        target[subCategoryId][variantKey] =
+          incomingSubCategory[variantKey];
+      }
+    }
   }
 };
 
@@ -395,10 +416,10 @@ vehicleImage: userProfile?.vehicleImage || "",
     console.log("[Submission Debug] Stored userId:", String(createdSubmission.userId));
 
     const tableResults = await syncSubmissionTables({
-      submissionId: createdSubmission._id,
-      userId,
-      values: createdSubmission.values,
-    });
+  submissionId,
+  userId,
+  values,
+});
 
     console.log("[Submission Debug] Table synchronization completed");
 
@@ -894,6 +915,20 @@ export const updateSubmission = async (req, res) => {
       "[Submission Debug] Main submission saved:",
       String(submission._id)
     );
+
+    console.log("========== UPDATE CONTROLLER VALUES ==========");
+
+console.log(
+  "submission.values:",
+  JSON.stringify(submission.values?.["vbd-1"], null, 2)
+);
+
+console.log(
+  "changedValues:",
+  JSON.stringify(changedValues?.["vbd-1"], null, 2)
+);
+
+console.log("==============================================");
 
     // Synchronize related tables using the complete saved form.
     const tableResults = await syncSubmissionTables({
