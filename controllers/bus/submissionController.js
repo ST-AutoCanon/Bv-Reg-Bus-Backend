@@ -420,7 +420,7 @@ vehicleImage: userProfile?.vehicleImage || "",
     console.log("[Submission Debug] Stored userId:", String(createdSubmission.userId));
 
     const tableResults = await syncSubmissionTables({
-  submissionId,
+  submissionId: createdSubmission._id,
   userId,
   values,
 });
