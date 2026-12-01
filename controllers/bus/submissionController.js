@@ -165,6 +165,7 @@ const buildEmptyForm = () => {
 */
 
 
+
 const mergeFormValues = (target, incoming) => {
   if (!isPlainObject(incoming)) return;
 
@@ -194,11 +195,13 @@ const mergeFormValues = (target, incoming) => {
         incomingSubCategory[fieldName];
     }
 
-    // Merge the technology matrix values.
+    // Preserve Base and all four variants.
     const variantKeys = [
       `${fieldName}_base`,
       `${fieldName}_variant1`,
       `${fieldName}_variant2`,
+      `${fieldName}_variant3`,
+      `${fieldName}_variant4`,
     ];
 
     for (const variantKey of variantKeys) {
@@ -214,6 +217,7 @@ const mergeFormValues = (target, incoming) => {
     }
   }
 };
+
 
 /*
 |--------------------------------------------------------------------------
