@@ -151,23 +151,23 @@ const buildTableData = (values, modelKey) => {
 
     const sourceValues = values?.[subCategoryId] ?? {};
 
-    // Preserve base and variant values when supplied.
-    const baseValue = sourceValues[`${fieldName}_base`];
-    const variant1Value = sourceValues[`${fieldName}_variant1`];
-    const variant2Value = sourceValues[`${fieldName}_variant2`];
-
-    // Keep compatibility with fields that use a single value.
     const normalValue = sourceValues[fieldName];
+    const baseValue = sourceValues[`${fieldName}_base`];
 
-    if (
-      baseValue !== undefined ||
-      variant1Value !== undefined ||
-      variant2Value !== undefined
-    ) {
-      tableData[subCategoryId][fieldName] = baseValue ?? "";
-      tableData[subCategoryId][`${fieldName}_base`] = baseValue ?? "";
-      tableData[subCategoryId][`${fieldName}_variant1`] = variant1Value ?? "";
-      tableData[subCategoryId][`${fieldName}_variant2`] = variant2Value ?? "";
+    // Find every dynamically generated variant key.
+    const variantEntries = Object.entries(sourceValues).filter(
+      ([key]) => key.startsWith(`${fieldName}_`),
+    );
+
+    if (variantEntries.length > 0) {
+      // Preserve the base value for compatibility with existing consumers.
+      tableData[subCategoryId][fieldName] =
+        baseValue ?? normalValue ?? "";
+
+      // Preserve every variant, not just variant1 and variant2.
+      for (const [key, value] of variantEntries) {
+        tableData[subCategoryId][key] = value;
+      }
     } else {
       tableData[subCategoryId][fieldName] = normalValue ?? "";
     }
@@ -201,9 +201,16 @@ const calculateTableCompletion = (values, modelKey) => {
   let filledFields = 0;
 
   for (const { field } of tableFields) {
-    const value = values?.[field.subCategoryId]?.[field.name];
+    const sourceValues = values?.[field.subCategoryId] ?? {};
 
-    if (!isEmptyValue(value)) {
+    const normalValue = sourceValues[field.name];
+
+    const hasVariantValue = Object.entries(sourceValues).some(
+      ([key, value]) =>
+        key.startsWith(`${field.name}_`) && !isEmptyValue(value),
+    );
+
+    if (!isEmptyValue(normalValue) || hasVariantValue) {
       filledFields++;
     }
   }
