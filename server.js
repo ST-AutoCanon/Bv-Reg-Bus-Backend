@@ -2,6 +2,7 @@ require('dotenv').config()
 const express = require("express")
 const bodyParser = require('body-parser');
 const path = require('path'); 
+const fs = require("fs");
 const cors = require("cors")
 const port = 3009;
 const { getMongoConnection } = require("./controllers/mongoService")
@@ -25,6 +26,30 @@ app.use(
   express.static(path.join(__dirname, "uploads"))
 );app.use('/footerUploads', express.static(path.join(__dirname, 'footerUploads')));
 
+
+// NEW IMAGE ROUTE
+app.get("/api/vehicle-image/:filename", (req, res) => {
+  const filename = path.basename(req.params.filename);
+
+  const imagePath = path.join(
+    __dirname,
+    "uploads",
+    "vehicles",
+    filename
+  );
+
+  if (!fs.existsSync(imagePath)) {
+    return res.status(404).json({ message: "Image not found" });
+  }
+
+  res.sendFile(imagePath);
+});
+
+app.get("/api", async (req, res) => {
+  res.status(200).json({
+    message: `node-app running on port ${port}`,
+  });
+});
 //
 app.get("/api", async (req, res) => {
   res.status(200).json({'message': `node-app running on port ${port}`})

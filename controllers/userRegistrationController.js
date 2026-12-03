@@ -6,6 +6,14 @@ const UserProfile = require("../mongoSchemas/userProfileSchema");
 exports.newUserRegistration = async (req, res, next) => {
   try {
     const request = req.body
+
+    console.log("========== VEHICLE IMAGE REGISTRATION ==========");
+console.log("[UPLOAD FILE]", req.file);
+console.log("[ORIGINAL IMAGE NAME]", req.file?.originalname);
+console.log("[SAVED IMAGE PATH]", req.file
+  ? `/uploads/vehicles/${req.file.filename}`
+  : "");
+console.log("================================================");
     // Parse profileAddress when received through FormData
 if (typeof request.profileAddress === "string") {
   try {
@@ -31,8 +39,12 @@ if (typeof request.profileAddress === "string") {
       vehicleType: request.vehicleType,
        // Save uploaded vehicle image path
   vehicleImage: req.file
-    ? `/uploads/vehicles/${req.file.filename}`
-    : "",
+  ? `/uploads/vehicles/${req.file.filename}`
+  : "",
+
+vehicleImageName: req.file
+  ? req.file.originalname
+  : "",
       businessDescription: request.businessDescription,
       profileAddress: {
         address1: request.profileAddress.address1,
@@ -151,8 +163,10 @@ exports.getRegisteredUserDetails = async (req, res) => {
       });
     }
 
-    const user = await UserProfile.findById(userId).select("firstName lastName emailId profileAddress vehicleImage");
+const user = await UserProfile.findById(userId)
+  .select("firstName lastName emailId profileAddress vehicleImage vehicleImageName");
 
+  
     if (!user) {
       return res.status(404).json({
         status: "failure",
@@ -168,6 +182,7 @@ exports.getRegisteredUserDetails = async (req, res) => {
         email: user.emailId || "",
           // Vehicle image
     vehicleImage: user.vehicleImage || "",
+vehicleImageName: user.vehicleImageName || "",
         contact: user.profileAddress?.contact || "",
         alternateContact: user.profileAddress?.alternateContact || "",
         address1: user.profileAddress?.address1 || "",
