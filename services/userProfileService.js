@@ -21,6 +21,7 @@ exports.createUserProfile = async (userRegistrationReq) => {
     registrationNumber: userRegistrationReq.registrationNumber,
     vehicleType: userRegistrationReq.vehicleType,
     vehicleImage: userRegistrationReq.vehicleImage || "",
+    vehicleImageName: userRegistrationReq.vehicleImageName || "",
     businessDescription: userRegistrationReq.businessDescription,
     profileAddress: {
       address1: userRegistrationReq.profileAddress.address1,
