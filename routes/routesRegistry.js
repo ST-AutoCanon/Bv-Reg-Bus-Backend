@@ -24,6 +24,7 @@ const busFormsRoutes = require("./BusformRoutes");
 
 // NEW: Combined table routes
 const tableRoutes = require("./bus/tableRoutes");
+const tableDocumentRoutes = require("./bus/tableDocumentRoutes.js");
 
 // Multer configuration
 const storage = multer.diskStorage({
@@ -60,6 +61,9 @@ exports.registerRoutes = async (app) => {
 
   // NEW: All table routes
   app.use("/api/bus", tableRoutes);
+
+
+  app.use("/api/bus-documents", tableDocumentRoutes);
 
   const upload = multer({
     storage: storage,

@@ -1,37 +1,402 @@
+// import fs from "node:fs/promises";
+
+// import Field from "../../data/config/fields.json" with { type: "json" };
+
+// import { TABLE_MODELS } from "../../config/tableModels.js";
+
+// import {
+//   getTableDocument,
+//   getAllTableDocuments,
+// } from "../../config/tableDocument.js";
+
+// import { renderTableDocx } from "../../services/bus/docTableService.js";
+
+// /* -------------------------------------------------------------------------- */
+// /* GET AUTH USER ID                                                           */
+// /* -------------------------------------------------------------------------- */
+
+// const getUserId = (req) => {
+//   return (
+//     req.userId ||
+//     req.user?._id ||
+//     req.user?.id ||
+//     req.user?.userId ||
+//     req.auth?.userId ||
+//     req.auth?.id
+//   );
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET TABLE MODEL                                                            */
+// /* -------------------------------------------------------------------------- */
+
+// const getTableModel = (modelKey) => {
+//   const Model = TABLE_MODELS[modelKey];
+
+//   if (!Model) {
+//     const error = new Error(`Table model is not configured for "${modelKey}".`);
+
+//     error.statusCode = 500;
+//     throw error;
+//   }
+
+//   return Model;
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET TABLE DATA FOR SELECTED SUBMISSION                                     */
+// /* -------------------------------------------------------------------------- */
+
+// const getTableDataForSubmission = async ({
+//   modelKey,
+//   submissionId,
+//   userId,
+// }) => {
+//   const Model = getTableModel(modelKey);
+
+//   return Model.findOne({
+//     submissionId,
+//     userId,
+//   }).lean();
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET FIELD DEFINITIONS                                                      */
+// /* -------------------------------------------------------------------------- */
+
+// const getFieldDefinitions = () => {
+//   let fields = Field;
+
+//   if (Field && !Array.isArray(Field) && Array.isArray(Field.fields)) {
+//     fields = Field.fields;
+//   }
+
+//   if (!Array.isArray(fields)) {
+//     const error = new Error(
+//       "Invalid fields.json format. Expected an array of field definitions.",
+//     );
+
+//     error.statusCode = 500;
+//     throw error;
+//   }
+
+//   return fields.filter(
+//     (field) =>
+//       field && typeof field === "object" && field.name && field.clauseNumber,
+//   );
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET FIELD TABLE NAME                                                       */
+// /* -------------------------------------------------------------------------- */
+
+// const getFieldTableName = (document) => {
+//   return document.fieldTableName || document.modelKey;
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET FIELDS FOR DOCUMENT                                                    */
+// /* -------------------------------------------------------------------------- */
+
+// // const getFieldsForTable = (fields, fieldTableName) => {
+// //   return fields.filter((field) => {
+// //     if (!Array.isArray(field.tables)) {
+// //       return false;
+// //     }
+
+// //     return field.tables.includes(fieldTableName);
+// //   });
+// // };
+
+// const normalizeTableIdentifier = (value) => {
+//   return String(value || "")
+//     .trim()
+//     .toUpperCase()
+//     .replace(/-\d+$/, "");
+// };
+
+// const getFieldsForTable = (fields, fieldTableName) => {
+//   const normalizedTableName = normalizeTableIdentifier(fieldTableName);
+
+//   return fields.filter((field) => {
+//     if (!Array.isArray(field.tables)) {
+//       return false;
+//     }
+
+//     return field.tables.some((table) => {
+//       const normalizedFieldTable = normalizeTableIdentifier(table);
+
+//       return normalizedFieldTable === normalizedTableName;
+//     });
+//   });
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET DOCUMENT CONFIGURATION                                                 */
+// /* -------------------------------------------------------------------------- */
+
+// const getValidatedTableDocument = (documentKey) => {
+//   const document = getTableDocument(documentKey);
+
+//   if (!document.modelKey) {
+//     const error = new Error(
+//       `modelKey is missing from document "${documentKey}".`,
+//     );
+
+//     error.statusCode = 500;
+//     throw error;
+//   }
+
+//   getTableModel(document.modelKey);
+
+//   return document;
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GENERATE ONE DOCX DOCUMENT                                                 */
+// /* -------------------------------------------------------------------------- */
+
+// const generateTableDocument = async ({
+//   document,
+//   tableData,
+//   submissionId,
+//   fields,
+// }) => {
+//   const fieldTableName = getFieldTableName(document);
+
+//   const tableFields = getFieldsForTable(fields, fieldTableName);
+
+//   console.log("==================================================");
+//   console.log(`[DOCX] Document key: ${document.key}`);
+//   console.log(`[DOCX] Model key: ${document.modelKey}`);
+//   console.log(`[DOCX] Field table name: ${fieldTableName}`);
+//   console.log(`[DOCX] Field count: ${tableFields.length}`);
+//   console.log("==================================================");
+
+//   const templateBuffer = await fs.readFile(document.template);
+
+//   const outputBuffer = await renderTableDocx({
+//     templateBuffer,
+//     tableName: fieldTableName,
+//     tableData,
+//     submissionId,
+//     fields: tableFields,
+//   });
+
+//   return outputBuffer;
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* CREATE SAFE DOWNLOAD FILENAME                                               */
+// /* -------------------------------------------------------------------------- */
+
+// const createDownloadFilename = (fileName) => {
+//   return String(fileName || "document.docx")
+//     .replace(/[<>:"/\\|?*\x00-\x1F]/g, "_")
+//     .trim();
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* SET DOCX DOWNLOAD HEADERS                                                  */
+// /* -------------------------------------------------------------------------- */
+
+// const setDocxDownloadHeaders = (res, fileName, buffer) => {
+//   const safeFileName = createDownloadFilename(fileName);
+
+//   res.setHeader(
+//     "Content-Type",
+//     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+//   );
+
+//   res.setHeader(
+//     "Content-Disposition",
+//     `attachment; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(
+//       safeFileName,
+//     )}`,
+//   );
+
+//   res.setHeader("Content-Length", buffer.length);
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* GET TABLE DOCUMENT STATUSES                                                */
+// /* -------------------------------------------------------------------------- */
+
+// export const getTableDocumentStatuses = async (req, res) => {
+//   try {
+//     const submissionId = req.params.id;
+//     const userId = getUserId(req);
+
+//     if (!userId) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Authentication required.",
+//       });
+//     }
+
+//     if (!submissionId) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Submission ID is required.",
+//       });
+//     }
+
+//     const documents = await Promise.all(
+//       getAllTableDocuments().map(async (document) => {
+//         const tableData = await getTableDataForSubmission({
+//           modelKey: document.modelKey,
+//           submissionId,
+//           userId,
+//         });
+
+//         return {
+//           key: document.key,
+//           modelKey: document.modelKey,
+//           label: document.label,
+//           fileName: document.fileName,
+//           exists: Boolean(tableData),
+//           status: tableData?.status || "not_started",
+//           completionPercentage: tableData?.completionPercentage ?? 0,
+//         };
+//       }),
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       submissionId,
+//       data: documents,
+//     });
+//   } catch (error) {
+//     console.error("Get table document statuses error:", error);
+
+//     return res.status(error.statusCode || 500).json({
+//       success: false,
+//       message: error.message || "Failed to get table document statuses.",
+//     });
+//   }
+// };
+
+// /* -------------------------------------------------------------------------- */
+// /* DOWNLOAD ONE TABLE DOCUMENT                                                */
+// /* -------------------------------------------------------------------------- */
+
+// /**
+//  * Route example:
+//  *
+//  * GET /api/bus-documents/:id/documents/:tableName
+//  *
+//  * Example document keys:
+//  *
+//  * table2
+//  * table3
+//  * table22Part1
+//  * table22Part2
+//  *
+//  * Only the selected document is generated and downloaded.
+//  */
+
+// export const downloadTableDocument = async (req, res) => {
+//   try {
+//     const submissionId = req.params.id;
+//     const documentKey = req.params.tableName;
+//     const userId = getUserId(req);
+
+//     /* Authentication */
+
+//     if (!userId) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Authentication required.",
+//       });
+//     }
+
+//     /* Submission ID */
+
+//     if (!submissionId) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Submission ID is required.",
+//       });
+//     }
+
+//     /* Document key */
+
+//     if (!documentKey) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Document key is required.",
+//       });
+//     }
+
+//     /* Validate selected document */
+
+//     const document = getValidatedTableDocument(documentKey);
+
+//     /* Fetch selected submission's table data */
+
+//     const tableData = await getTableDataForSubmission({
+//       modelKey: document.modelKey,
+//       submissionId,
+//       userId,
+//     });
+
+//     if (!tableData) {
+//       return res.status(404).json({
+//         success: false,
+//         message: `${document.label} data was not found for this submission.`,
+//       });
+//     }
+
+//     /* Load field definitions */
+
+//     const fields = getFieldDefinitions();
+
+//     /* Generate only the selected DOCX */
+
+//     const outputBuffer = await generateTableDocument({
+//       document,
+//       tableData,
+//       submissionId,
+//       fields,
+//     });
+
+//     /* Use configured Word filename */
+
+//     const downloadFileName = document.fileName || `${document.key}.docx`;
+
+//     setDocxDownloadHeaders(res, downloadFileName, outputBuffer);
+
+//     return res.send(outputBuffer);
+//   } catch (error) {
+//     console.error("Download table document error:", error);
+
+//     return res.status(error.statusCode || 500).json({
+//       success: false,
+//       message: error.message || "Failed to download table document.",
+//     });
+//   }
+// };
+
+
+
 
 import fs from "node:fs/promises";
-import JSZip from "jszip";
-
-import Table1A from "../../mongoSchemas/bus/Table1A.js";
-import Table3A from "../../mongoSchemas/bus/Table3A.js";
-import Table11 from "../../mongoSchemas/bus/Table11.js";
 
 import Field from "../../data/config/fields.json" with { type: "json" };
+
+import { TABLE_MODELS } from "../../config/tableModels.js";
 
 import {
   getTableDocument,
   getAllTableDocuments,
 } from "../../config/tableDocument.js";
 
-import { renderTableDocx } from "../../services/bus/docTableService.js";
+// import { renderTableDocx } from "../../services/bus/docTableService.js";
+import { generateDocument } from "../../services/bus/documents/document.service.js";
 
-/*
-|--------------------------------------------------------------------------
-| TABLE MODELS
-|--------------------------------------------------------------------------
-*/
-
-const TABLE_MODELS = {
-  table1A: Table1A,
-  table3A: Table3A,
-  table11: Table11,
-};
-
-/*
-|--------------------------------------------------------------------------
-| GET AUTH USER ID
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* GET AUTH USER ID                                                           */
+/* -------------------------------------------------------------------------- */
 
 const getUserId = (req) => {
   return (
@@ -44,90 +409,45 @@ const getUserId = (req) => {
   );
 };
 
-/*
-|--------------------------------------------------------------------------
-| GET TABLE MODEL
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* GET TABLE MODEL                                                            */
+/* -------------------------------------------------------------------------- */
 
-const getTableModel = (tableName) => {
-  const model = TABLE_MODELS[tableName];
+const getTableModel = (modelKey) => {
+  const Model = TABLE_MODELS[modelKey];
 
-  if (!model) {
-    const error = new Error(`Table model not configured for ${tableName}`);
+  if (!Model) {
+    const error = new Error(`Table model is not configured for "${modelKey}".`);
 
     error.statusCode = 500;
-
     throw error;
   }
 
-  return model;
+  return Model;
 };
 
-/*
-|--------------------------------------------------------------------------
-| GET TABLE DATA FOR SELECTED SUBMISSION
-|--------------------------------------------------------------------------
-|
-| IMPORTANT:
-|
-| Always use:
-|
-| submissionId + userId
-|
-| This keeps every request's data isolated.
-|
-*/
+/* -------------------------------------------------------------------------- */
+/* GET TABLE DATA FOR SELECTED SUBMISSION                                     */
+/* -------------------------------------------------------------------------- */
 
 const getTableDataForSubmission = async ({
-  tableName,
+  modelKey,
   submissionId,
   userId,
 }) => {
-  const Model = getTableModel(tableName);
+  const Model = getTableModel(modelKey);
 
-  const tableData = await Model.findOne({
+  return Model.findOne({
     submissionId,
     userId,
   }).lean();
-
-  return tableData;
 };
 
-/*
-|--------------------------------------------------------------------------
-| GET FIELD DEFINITIONS FROM fields.json
-|--------------------------------------------------------------------------
-|
-| fields.json is NOT MongoDB.
-|
-| Example:
-|
-| {
-|   "name": "wheelbase",
-|   "label": "Wheelbase",
-|   "clauseNumber": "1.3",
-|   "tables": ["table1A"]
-| }
-|
-*/
+/* -------------------------------------------------------------------------- */
+/* GET FIELD DEFINITIONS                                                      */
+/* -------------------------------------------------------------------------- */
 
 const getFieldDefinitions = () => {
-  /*
-   * fields.json may be:
-   *
-   * [
-   *   {...},
-   *   {...}
-   * ]
-   *
-   * OR:
-   *
-   * {
-   *   "fields": [...]
-   * }
-   */
-
   let fields = Field;
 
   if (Field && !Array.isArray(Field) && Array.isArray(Field.fields)) {
@@ -135,89 +455,206 @@ const getFieldDefinitions = () => {
   }
 
   if (!Array.isArray(fields)) {
-    throw new Error(
+    const error = new Error(
       "Invalid fields.json format. Expected an array of field definitions.",
     );
+
+    error.statusCode = 500;
+    throw error;
   }
 
-  /*
-   * Only fields that have a clauseNumber
-   * are useful for DOCX clause mapping.
-   */
-
-  const validFields = fields.filter(
+  return fields.filter(
     (field) =>
       field && typeof field === "object" && field.name && field.clauseNumber,
   );
-
-  console.log("==================================================");
-
-  console.log("[DOCX] FIELD DEFINITIONS LOADED:", validFields.length);
-
-  console.log("==================================================");
-
-  console.log("[DOCX] Clause mappings:");
-
-  for (const field of validFields) {
-    console.log({
-      name: field.name,
-      label: field.label,
-      clauseNumber: field.clauseNumber,
-      tables: field.tables,
-    });
-  }
-
-  console.log("==================================================");
-
-  return validFields;
 };
 
-/*
-|--------------------------------------------------------------------------
-| GET TABLE-SPECIFIC FIELD DEFINITIONS
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* NORMALIZE TABLE IDENTIFIER                                                 */
+/* -------------------------------------------------------------------------- */
 
-const getFieldsForTable = (fields, tableName) => {
+/**
+ * Group numbered table sections under their main table.
+ *
+ * T2     -> T2
+ * T2-2   -> T2
+ * T2-3   -> T2
+ * T2-4   -> T2
+ *
+ * T3-1   -> T3
+ * T7C-1  -> T7C
+ * T22-02 -> T22
+ *
+ * This allows the initial T2 document to include all T2-* fields.
+ */
+const normalizeTableIdentifier = (value) => {
+  return String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/-\d+$/, "");
+};
+
+/* -------------------------------------------------------------------------- */
+/* GET FIELD TABLE NAME                                                       */
+/* -------------------------------------------------------------------------- */
+
+const getFieldTableName = (document) => {
+  return normalizeTableIdentifier(document.fieldTableName || document.modelKey);
+};
+
+/* -------------------------------------------------------------------------- */
+/* GET FIELDS FOR DOCUMENT                                                    */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Select fields belonging to the requested main table.
+ *
+ * For T2:
+ *
+ * tables: ["T2"]       -> included
+ * tables: ["T2-2"]     -> included
+ * tables: ["T2-3"]     -> included
+ * tables: ["T2-4"]     -> included
+ * tables: ["T3-1"]     -> excluded
+ * tables: ["T7C-1"]    -> excluded
+ */
+const getFieldsForTable = (fields, fieldTableName) => {
+  const normalizedTableName = normalizeTableIdentifier(fieldTableName);
+
   return fields.filter((field) => {
-    /*
-     * If tables is present, the field must belong
-     * to the requested table.
-     */
-
-    if (Array.isArray(field.tables)) {
-      return field.tables.includes(tableName);
+    if (!Array.isArray(field.tables)) {
+      return false;
     }
 
-    /*
-     * If a field has no tables property,
-     * don't use it for DOCX mapping.
-     */
+    return field.tables.some((table) => {
+      const normalizedFieldTable = normalizeTableIdentifier(table);
 
-    return false;
+      return normalizedFieldTable === normalizedTableName;
+    });
   });
 };
 
-/*
-|--------------------------------------------------------------------------
-| GET TABLE DOCUMENT STATUSES
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* GET DOCUMENT CONFIGURATION                                                 */
+/* -------------------------------------------------------------------------- */
+
+const getValidatedTableDocument = (documentKey) => {
+  const document = getTableDocument(documentKey);
+
+  if (!document) {
+    const error = new Error(
+      `Document configuration not found for "${documentKey}".`,
+    );
+
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!document.modelKey) {
+    const error = new Error(
+      `modelKey is missing from document "${documentKey}".`,
+    );
+
+    error.statusCode = 500;
+    throw error;
+  }
+
+  getTableModel(document.modelKey);
+
+  return document;
+};
+
+/* -------------------------------------------------------------------------- */
+/* GENERATE ONE DOCX DOCUMENT                                                 */
+/* -------------------------------------------------------------------------- */
+
+const generateTableDocument = async ({
+  document,
+  tableData,
+  submissionId,
+  fields,
+}) => {
+  const fieldTableName = getFieldTableName(document);
+
+  const tableFields = getFieldsForTable(fields, fieldTableName);
+
+  console.log("==================================================");
+  console.log(`[DOCX] Document key: ${document.key}`);
+  console.log(`[DOCX] Model key: ${document.modelKey}`);
+  console.log(`[DOCX] Field table name: ${fieldTableName}`);
+  console.log(`[DOCX] Selected field count: ${tableFields.length}`);
+  console.log("==================================================");
+
+  if (tableFields.length === 0) {
+    console.warn(
+      `[DOCX] No field definitions matched table "${fieldTableName}".`,
+    );
+  }
+
+  const templateBuffer = await fs.readFile(document.template);
+
+const outputBuffer = await generateDocument({
+  documentType: fieldTableName,
+  templateBuffer,
+  tableData,
+  submissionId,
+  fields: tableFields,
+});
+
+  return outputBuffer;
+};
+
+/* -------------------------------------------------------------------------- */
+/* CREATE SAFE DOWNLOAD FILENAME                                               */
+/* -------------------------------------------------------------------------- */
+
+const createDownloadFilename = (fileName) => {
+  return String(fileName || "document.docx")
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, "_")
+    .trim();
+};
+
+/* -------------------------------------------------------------------------- */
+/* SET DOCX DOWNLOAD HEADERS                                                  */
+/* -------------------------------------------------------------------------- */
+
+const setDocxDownloadHeaders = (res, fileName, buffer) => {
+  const safeFileName = createDownloadFilename(fileName);
+
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  );
+
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${safeFileName}"; filename*=UTF-8''${encodeURIComponent(
+      safeFileName,
+    )}`,
+  );
+
+  res.setHeader("Content-Length", buffer.length);
+};
+
+/* -------------------------------------------------------------------------- */
+/* GET TABLE DOCUMENT STATUSES                                                */
+/* -------------------------------------------------------------------------- */
 
 export const getTableDocumentStatuses = async (req, res) => {
   try {
     const submissionId = req.params.id;
-
     const userId = getUserId(req);
 
     if (!userId) {
       return res.status(401).json({
+        success: false,
         message: "Authentication required.",
       });
     }
 
     if (!submissionId) {
       return res.status(400).json({
+        success: false,
         message: "Submission ID is required.",
       });
     }
@@ -225,24 +662,19 @@ export const getTableDocumentStatuses = async (req, res) => {
     const documents = await Promise.all(
       getAllTableDocuments().map(async (document) => {
         const tableData = await getTableDataForSubmission({
-          tableName: document.key,
-
+          modelKey: document.modelKey,
           submissionId,
-
           userId,
         });
 
         return {
           key: document.key,
-
+          modelKey: document.modelKey,
+          fieldTableName: getFieldTableName(document),
           label: document.label,
-
           fileName: document.fileName,
-
           exists: Boolean(tableData),
-
           status: tableData?.status || "not_started",
-
           completionPercentage: tableData?.completionPercentage ?? 0,
         };
       }),
@@ -250,412 +682,135 @@ export const getTableDocumentStatuses = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-
       submissionId,
-
       data: documents,
     });
   } catch (error) {
-    console.error("Get table document statuses error:", error);
+    console.error("Get table document statuses error:", error.message);
 
     return res.status(error.statusCode || 500).json({
       success: false,
-
-      message: error.message || "Failed to get table documents.",
+      message: error.message || "Failed to get table document statuses.",
     });
   }
 };
 
-/*
-|--------------------------------------------------------------------------
-| DOWNLOAD ONE TABLE DOCUMENT
-|--------------------------------------------------------------------------
-*/
+/* -------------------------------------------------------------------------- */
+/* DOWNLOAD ONE TABLE DOCUMENT                                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Route example:
+ *
+ * GET /api/bus-documents/:id/documents/:tableName
+ *
+ * Examples:
+ *
+ * /api/bus-documents/123/documents/table2
+ * /api/bus-documents/123/documents/table3
+ * /api/bus-documents/123/documents/table22Part1
+ *
+ * Only the selected document is generated.
+ */
 
 export const downloadTableDocument = async (req, res) => {
   try {
     const submissionId = req.params.id;
-
-    const tableName = req.params.tableName;
-
+    const documentKey = req.params.tableName;
     const userId = getUserId(req);
 
-    /*
-     * ---------------------------------------------------------------
-     * Authentication
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* AUTHENTICATION                                                         */
+    /* ---------------------------------------------------------------------- */
 
     if (!userId) {
       return res.status(401).json({
+        success: false,
         message: "Authentication required.",
       });
     }
 
-    /*
-     * ---------------------------------------------------------------
-     * Submission ID
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* SUBMISSION ID                                                          */
+    /* ---------------------------------------------------------------------- */
 
     if (!submissionId) {
       return res.status(400).json({
+        success: false,
         message: "Submission ID is required.",
       });
     }
 
-    /*
-     * ---------------------------------------------------------------
-     * Validate table
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* DOCUMENT KEY                                                           */
+    /* ---------------------------------------------------------------------- */
 
-    const document = getTableDocument(tableName);
+    if (!documentKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Document key is required.",
+      });
+    }
 
-    /*
-     * ---------------------------------------------------------------
-     * Get ONLY selected submission's table data
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* VALIDATE SELECTED DOCUMENT                                             */
+    /* ---------------------------------------------------------------------- */
+
+    const document = getValidatedTableDocument(documentKey);
+
+    /* ---------------------------------------------------------------------- */
+    /* GET SELECTED SUBMISSION DATA                                           */
+    /* ---------------------------------------------------------------------- */
 
     const tableData = await getTableDataForSubmission({
-      tableName,
-
+      modelKey: document.modelKey,
       submissionId,
-
       userId,
     });
 
     if (!tableData) {
       return res.status(404).json({
         success: false,
-
-        message: `${document.label} data was not found for this request.`,
+        message: `${document.label} data was not found for this submission.`,
       });
     }
 
-    /*
-     * ---------------------------------------------------------------
-     * Load fields.json
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* LOAD FIELD DEFINITIONS                                                 */
+    /* ---------------------------------------------------------------------- */
 
     const fields = getFieldDefinitions();
 
-    /*
-     * ---------------------------------------------------------------
-     * Get fields belonging to this table
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* GENERATE SELECTED DOCX                                                 */
+    /* ---------------------------------------------------------------------- */
 
-    const tableFields = getFieldsForTable(fields, tableName);
-
-    console.log("==================================================");
-
-    console.log(`[DOCX] ${tableName} FIELD COUNT:`, tableFields.length);
-
-    console.log(`[DOCX] ${tableName} FIELDS:`);
-
-    for (const field of tableFields) {
-      console.log({
-        name: field.name,
-
-        label: field.label,
-
-        clauseNumber: field.clauseNumber,
-
-        tables: field.tables,
-      });
-    }
-
-    console.log("==================================================");
-
-    /*
-     * ---------------------------------------------------------------
-     * Read original DOCX template
-     * ---------------------------------------------------------------
-     */
-
-    const templateBuffer = await fs.readFile(document.template);
-
-    /*
-     * ---------------------------------------------------------------
-     * Render DOCX
-     *
-     * fields comes directly from fields.json.
-     * ---------------------------------------------------------------
-     */
-
-    const outputBuffer = await renderTableDocx({
-      templateBuffer,
-
-      tableName,
-
+    const outputBuffer = await generateTableDocument({
+      document,
       tableData,
-
       submissionId,
-
       fields,
     });
 
-    /*
-     * ---------------------------------------------------------------
-     * Download filename
-     * ---------------------------------------------------------------
-     */
+    /* ---------------------------------------------------------------------- */
+    /* DOWNLOAD                                                               */
+    /* ---------------------------------------------------------------------- */
 
-    const safeFileName = `${document.key}-${submissionId}.docx`;
+    const downloadFileName = document.fileName || `${document.key}.docx`;
 
-    res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    );
-
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${safeFileName}"`,
-    );
-
-    res.setHeader("Content-Length", outputBuffer.length);
+    setDocxDownloadHeaders(res, downloadFileName, outputBuffer);
 
     return res.send(outputBuffer);
   } catch (error) {
-    console.error("Download table document error:", error);
+    console.error("Download table document error:", error.message);
+
+    if (res.headersSent) {
+      return res.end();
+    }
 
     return res.status(error.statusCode || 500).json({
       success: false,
-
       message: error.message || "Failed to download table document.",
-    });
-  }
-};
-
-/*
-|--------------------------------------------------------------------------
-| DOWNLOAD ALL TABLE DOCUMENTS
-|--------------------------------------------------------------------------
-|
-| Creates ONE ZIP containing:
-|
-| Table1A.docx
-| Table3A.docx
-| Table11.docx
-|
-| All documents use the SAME selected submissionId.
-|
-*/
-
-export const downloadAllTableDocuments = async (req, res) => {
-  try {
-    const submissionId = req.params.id;
-
-    const userId = getUserId(req);
-
-    /*
-     * ---------------------------------------------------------------
-     * Authentication
-     * ---------------------------------------------------------------
-     */
-
-    if (!userId) {
-      return res.status(401).json({
-        message: "Authentication required.",
-      });
-    }
-
-    /*
-     * ---------------------------------------------------------------
-     * Submission ID
-     * ---------------------------------------------------------------
-     */
-
-    if (!submissionId) {
-      return res.status(400).json({
-        message: "Submission ID is required.",
-      });
-    }
-
-    /*
-     * ---------------------------------------------------------------
-     * Load fields.json ONCE
-     * ---------------------------------------------------------------
-     */
-
-    const fields = getFieldDefinitions();
-
-    /*
-     * ---------------------------------------------------------------
-     * Create ZIP
-     * ---------------------------------------------------------------
-     */
-
-    const outputZip = new JSZip();
-
-    let documentCount = 0;
-
-    /*
-     * ---------------------------------------------------------------
-     * Process every configured table
-     * ---------------------------------------------------------------
-     */
-
-    for (const document of getAllTableDocuments()) {
-      const tableName = document.key;
-
-      console.log("==================================================");
-
-      console.log(`[DOCX ZIP] Processing ${tableName}`);
-
-      console.log(`[DOCX ZIP] Submission ID: ${submissionId}`);
-
-      console.log(`[DOCX ZIP] User ID: ${userId}`);
-
-      /*
-       * -------------------------------------------------------------
-       * Fetch selected submission's table data
-       * -------------------------------------------------------------
-       */
-
-      const tableData = await getTableDataForSubmission({
-        tableName,
-
-        submissionId,
-
-        userId,
-      });
-
-      /*
-       * -------------------------------------------------------------
-       * If table doesn't exist,
-       * don't add it to ZIP.
-       * -------------------------------------------------------------
-       */
-
-      if (!tableData) {
-        console.log(`[DOCX ZIP] ${tableName}: No data found`);
-
-        continue;
-      }
-
-      /*
-       * -------------------------------------------------------------
-       * Get fields for this table
-       * -------------------------------------------------------------
-       */
-
-      const tableFields = getFieldsForTable(fields, tableName);
-
-      console.log(`[DOCX ZIP] ${tableName} FIELD COUNT:`, tableFields.length);
-
-      /*
-       * -------------------------------------------------------------
-       * Read original DOCX template
-       * -------------------------------------------------------------
-       */
-
-      const templateBuffer = await fs.readFile(document.template);
-
-      /*
-       * -------------------------------------------------------------
-       * Render DOCX
-       * -------------------------------------------------------------
-       */
-
-      const outputBuffer = await renderTableDocx({
-        templateBuffer,
-
-        tableName,
-
-        tableData,
-
-        submissionId,
-
-        fields,
-      });
-
-      /*
-       * -------------------------------------------------------------
-       * Add generated DOCX to ZIP
-       * -------------------------------------------------------------
-       */
-
-      outputZip.file(
-        document.fileName,
-
-        outputBuffer,
-      );
-
-      documentCount++;
-
-      console.log(`[DOCX ZIP] ${tableName}: Added to ZIP`);
-
-      console.log("==================================================");
-    }
-
-    /*
-     * ---------------------------------------------------------------
-     * No documents found
-     * ---------------------------------------------------------------
-     */
-
-    if (documentCount === 0) {
-      return res.status(404).json({
-        success: false,
-
-        message: "No table data was found for this request.",
-      });
-    }
-
-    /*
-     * ---------------------------------------------------------------
-     * Generate ZIP
-     * ---------------------------------------------------------------
-     */
-
-    const zipBuffer = await outputZip.generateAsync({
-      type: "nodebuffer",
-
-      compression: "DEFLATE",
-
-      compressionOptions: {
-        level: 6,
-      },
-    });
-
-    /*
-     * ---------------------------------------------------------------
-     * ZIP filename
-     * ---------------------------------------------------------------
-     */
-
-    const fileName = `submission-${submissionId}-tables.zip`;
-
-    /*
-     * ---------------------------------------------------------------
-     * Response headers
-     * ---------------------------------------------------------------
-     */
-
-    res.setHeader("Content-Type", "application/zip");
-
-    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
-
-    res.setHeader("Content-Length", zipBuffer.length);
-
-    /*
-     * ---------------------------------------------------------------
-     * Send ZIP
-     * ---------------------------------------------------------------
-     */
-
-    return res.send(zipBuffer);
-  } catch (error) {
-    console.error("Download all table documents error:", error);
-
-    return res.status(error.statusCode || 500).json({
-      success: false,
-
-      message: error.message || "Failed to download table documents.",
     });
   }
 };
