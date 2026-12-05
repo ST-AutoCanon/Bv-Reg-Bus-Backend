@@ -948,6 +948,7 @@ export const renderTable22Part1Docx = async ({
       tableDataKeys: Object.keys(tableData),
       dataKeys: Object.keys(getRawDataObject(tableData)),
     });
+    
   }
 
   const zip = await JSZip.loadAsync(templateBuffer);
