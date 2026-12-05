@@ -6,6 +6,11 @@ import { renderTable5Docx } from "./table5.service.js";
 import { renderTable6Docx } from "./table6.service.js";
 import { renderTable11Docx } from "./table11.service.js";
 import { renderTable7CDocx } from "./table7c.service.js";
+import { renderTable8Docx } from "./table8.service.js";
+import { renderTable13Docx } from "./table13.service.js";
+import {renderTable22BDocx} from "./table22B.service.js";
+import {renderTable22CDocx} from "./table22C.service.js";
+import {renderTable22DDocx} from "./table22D.service.js";
 /* -------------------------------------------------------------------------- */
 /* DOCUMENT RENDERER REGISTRY                                                 */
 /* -------------------------------------------------------------------------- */
@@ -26,11 +31,16 @@ const documentRenderers = new Map([
   ["T2", renderTable2Docx],
   ["T3", renderTable3Docx],
   ["T5", renderTable5Docx],
-    ["T6", renderTable6Docx],
-    ["T7C", renderTable7CDocx],
+  ["T6", renderTable6Docx],
+  ["T7C", renderTable7CDocx],
   ["T11", renderTable11Docx],
   ["T22P1", renderTable22Part1Docx],
   ["T22P2", renderTable22Part2Docx],
+  ["T8",renderTable8Docx],
+  ["T13",renderTable13Docx],
+  ["T22B",renderTable22BDocx],
+  ["T22C",renderTable22CDocx],
+  ["T22D",renderTable22DDocx],
 ]);
 
 /* -------------------------------------------------------------------------- */
