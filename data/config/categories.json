@@ -33,5 +33,12 @@
     "code": "TYRES_WHEEL_RIM",
     "displayOrder": 5,
     "isActive": true
-  }
+  },
+  {
+  "id": "seal-sign-details",
+  "name": "Seal & Signature Details",
+  "code": "SEAL_SIGN_DETAILS",
+  "displayOrder": 6,
+  "isActive": true
+}
 ]

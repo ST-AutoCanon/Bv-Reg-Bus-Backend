@@ -162,6 +162,39 @@ const formatValue = (value) => {
   return String(value);
 };
 
+
+/* -------------------------------------------------------------------------- */
+/* APPLY FIELD PREFIX AND SUFFIX                                              */
+/* -------------------------------------------------------------------------- */
+
+const formatFieldValue = (value, field = {}) => {
+  if (!hasValue(value)) {
+    return "";
+  }
+
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = field.prefix ?? "";
+  const suffix = field.suffix ?? "";
+
+  // Add a space between prefix and value when needed.
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  // Add a space between value and suffix when needed.
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
+
 /* -------------------------------------------------------------------------- */
 /* FIND VALUE BY FIELD NAME                                                    */
 /* -------------------------------------------------------------------------- */
@@ -176,12 +209,11 @@ const findValueByFieldName = (object, fieldName) => {
     return undefined;
   }
 
-  const target = String(fieldName).trim();
-  const targetLower = target.toLowerCase();
+  const target = String(fieldName).trim().toLowerCase();
 
   if (Array.isArray(object)) {
     for (const item of object) {
-      const found = findValueByFieldName(item, target);
+      const found = findValueByFieldName(item, fieldName);
 
       if (found !== undefined) {
         return found;
@@ -191,33 +223,42 @@ const findValueByFieldName = (object, fieldName) => {
     return undefined;
   }
 
-  // Direct key lookup
-  if (
-    Object.prototype.hasOwnProperty.call(object, target) &&
-    hasValue(object[target])
-  ) {
-    return object[target];
-  }
-
-  // Case-insensitive key lookup
+  // Search matching field names, but do not return metadata objects.
   for (const [key, value] of Object.entries(object)) {
-    if (String(key).toLowerCase() === targetLower && hasValue(value)) {
-      return value;
+    if (String(key).trim().toLowerCase() === target) {
+      if (
+        value === null ||
+        value === undefined ||
+        typeof value !== "object"
+      ) {
+        return value;
+      }
+
+      if (Array.isArray(value)) {
+        return value;
+      }
     }
   }
 
-  // Recursive lookup
+  // Search nested sections for dynamic values.
   for (const value of Object.values(object)) {
-    const found = findValueByFieldName(value, target);
+    if (value && typeof value === "object") {
+      const found = findValueByFieldName(value, fieldName);
 
-    if (found !== undefined) {
-      return found;
+      if (found !== undefined) {
+        return found;
+      }
     }
   }
 
   return undefined;
 };
 
+
+const getVariantValue = (data, fieldName, variant) => {
+  const key = `${fieldName}_${variant}`;
+  return findValueByFieldName(data, key);
+};
 /* -------------------------------------------------------------------------- */
 /* FIELD DEFINITIONS                                                           */
 /* -------------------------------------------------------------------------- */
@@ -414,6 +455,59 @@ const setLastCellValue = (rowXml, value) => {
   );
 };
 
+const setVariantCellsValue = (rowXml, values) => {
+  const cells = getCells(rowXml);
+
+  // Technology | Base | Variant 1 | Variant 2
+  if (cells.length !== 4) {
+    console.warn("[DOCX] Unexpected technology row cell count:", cells.length);
+    return rowXml;
+  }
+
+  const variantValues = [
+    values.base,
+    values.variant1,
+    values.variant2,
+  ];
+
+  let updatedRow = rowXml;
+
+  // Update cells 1, 2 and 3, preserving the technology label.
+  for (let i = 2; i >= 0; i--) {
+    const cellIndex = i + 1;
+    const currentCells = getCells(updatedRow);
+    const oldCell = currentCells[cellIndex][0];
+
+    const tcPrMatch = oldCell.match(
+      /<w:tcPr\b[\s\S]*?<\/w:tcPr>/
+    );
+
+    const tcPr = tcPrMatch?.[0] || "";
+
+    const paragraphMatch = oldCell.match(
+      /<w:p\b[\s\S]*?<\/w:p>/
+    );
+
+    const existingParagraph = paragraphMatch?.[0] || "";
+
+    const newParagraph = createValueParagraph(
+      existingParagraph,
+      variantValues[i] ?? ""
+    );
+
+    const newCell = `<w:tc>${tcPr}${newParagraph}</w:tc>`;
+
+    const position = updatedRow.indexOf(oldCell);
+
+    updatedRow =
+      updatedRow.slice(0, position) +
+      newCell +
+      updatedRow.slice(position + oldCell.length);
+  }
+
+  return updatedRow;
+};
+
 /* -------------------------------------------------------------------------- */
 /* GET ROW INFORMATION                                                        */
 /* -------------------------------------------------------------------------- */
@@ -448,6 +542,31 @@ const getRowInfo = (rowXml) => {
     label,
     cellCount: cells.length,
   };
+};
+
+const VARIANT_FIELDS = {
+  regenerativebraking: "regenerativeBraking",
+  startstopsystem: "startStopSystem",
+  tyrepressuremonitoringsystem: "tyrePressureMonitoringSystem",
+  "6ormorespeedtransmission": "sixOrMoreSpeedTransmission",
+  anyothertechnology: "anyOtherTechnology",
+};
+
+const getTechnologyField = (rowXml) => {
+  const cells = getCells(rowXml);
+
+  if (cells.length !== 4) {
+    return null;
+  }
+
+  // Technology name is in the FIRST cell.
+  const label = getCellText(cells[0][0]);
+
+  const normalizedLabel = label.replace(/[^a-z0-9]/g, "");
+
+  return Object.entries(VARIANT_FIELDS).find(([key]) =>
+    normalizedLabel.includes(key)
+  )?.[1] || null;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -487,6 +606,41 @@ const patchTable2DocumentXml = ({ documentXml, tableData, fields }) => {
 
     const rowInfo = getRowInfo(rowXml);
 
+
+   // Handle Base, Variant 1 and Variant 2 technology rows.
+const technologyField = getTechnologyField(rowXml);
+
+if (technologyField) {
+  const data = getRawDataObject(tableData);
+
+  const variantValues = {
+    base: getVariantValue(data, technologyField, "base"),
+    variant1: getVariantValue(data, technologyField, "variant1"),
+    variant2: getVariantValue(data, technologyField, "variant2"),
+  };
+
+  const updatedRow = setVariantCellsValue(
+    rowXml,
+    variantValues
+  );
+
+  if (updatedRow !== rowXml) {
+    updatedXml =
+      updatedXml.slice(0, originalRowIndex) +
+      updatedRow +
+      updatedXml.slice(originalRowIndex + rowXml.length);
+
+    matchedRows++;
+
+    console.log("[DOCX] T2 technology variants:", {
+      field: technologyField,
+      ...variantValues,
+    });
+  }
+
+  continue;
+}
+
     if (!rowInfo) {
       continue;
     }
@@ -507,20 +661,24 @@ const patchTable2DocumentXml = ({ documentXml, tableData, fields }) => {
     }
 
     const value = getValueForClause({
-      tableData,
-      clauseNumber: rowInfo.clauseNumber,
-      clauseFieldMap,
-    });
+  tableData,
+  clauseNumber: rowInfo.clauseNumber,
+  clauseFieldMap,
+});
 
-    if (!hasValue(value)) {
-      continue;
-    }
+    
+const finalValue = hasValue(value)
+  ? formatFieldValue(value, field)
+  : "";
 
-    const updatedRow = setLastCellValue(rowXml, value);
+const updatedRow = setLastCellValue(rowXml, finalValue);
 
-    if (updatedRow === rowXml) {
-      continue;
-    }
+
+if (updatedRow === rowXml) {
+  continue;
+}
+
+    
 
     updatedXml =
       updatedXml.slice(0, originalRowIndex) +
