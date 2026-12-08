@@ -254,12 +254,12 @@ const findValueByFieldName = (object, fieldName, path = "data", depth = 0) => {
     const actualValue = getActualValue(rawValue);
 
     if (DOCX_DEBUG) {
-      console.log("[DOCX][T22P2][FIELD MATCH]", {
-        fieldName,
-        path: `${path}.${key}`,
-        rawValue: debugValue(rawValue),
-        extractedValue: debugValue(actualValue),
-      });
+      // console.log("[DOCX][T22P2][FIELD MATCH]", {
+      //   fieldName,
+      //   path: `${path}.${key}`,
+      //   rawValue: debugValue(rawValue),
+      //   extractedValue: debugValue(actualValue),
+      // });
     }
 
     return actualValue;
@@ -326,25 +326,27 @@ const createTable22Part2ClauseFieldMap = (fields = []) => {
   const map = new Map();
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][T22P2][RAW FIELD COUNT]", fields.length);
+    // console.log("[DOCX][T22P2][RAW FIELD COUNT]", fields.length);
   }
 
   for (const rawField of fields) {
     const field = normalizeFieldDefinition(rawField);
 
     if (DOCX_DEBUG) {
-      console.log("[DOCX][T22P2][FIELD INSPECTION]", {
-        name: rawField?.name,
-        clauseNumber: rawField?.clauseNumber,
-        tables: rawField?.tables,
-        normalized: field
-          ? {
-              name: field.name,
-              clauseNumbers: field.clauseNumbers,
-              tables: field.tables,
-            }
-          : null,
-      });
+      // console.log("[DOCX][T22P2][FIELD INSPECTION]", {
+      //   name: rawField?.name,
+      //   clauseNumber: rawField?.clauseNumber,
+      //   tables: rawField?.tables,
+      //   normalized: field
+      //     ? {
+      //         name: field.name,
+      //         clauseNumbers: field.clauseNumbers,
+      //         tables: field.tables,
+      //       }
+      //     : null,
+      // });
+
+      
     }
 
     if (!field || !field.name) continue;
@@ -353,6 +355,7 @@ const createTable22Part2ClauseFieldMap = (fields = []) => {
       const fieldTable = field.tables[i];
 
       if (!isTable22Part2(fieldTable)) continue;
+      
 
       const clauseNumber = field.clauseNumbers[i];
 
@@ -383,14 +386,14 @@ const createTable22Part2ClauseFieldMap = (fields = []) => {
       map.set(normalizedClause, field);
 
       if (DOCX_DEBUG) {
-        console.log(
-          `[DOCX][T22P2][MAPPING] ${normalizedClause} -> ${field.name}`,
-        );
+        // console.log(
+        //   `[DOCX][T22P2][MAPPING] ${normalizedClause} -> ${field.name}`,
+        // );
       }
     }
   }
 
-  console.log("[DOCX][T22P2][MAPPING SUMMARY] Total mappings:", map.size);
+  // console.log("[DOCX][T22P2][MAPPING SUMMARY] Total mappings:", map.size);
 
   return map;
 };
@@ -407,7 +410,6 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
   const field = clauseFieldMap.get(normalizedClause);
 
   if (!field) {
-    console.warn(`[DOCX][T22P2][MISSING MAPPING] ${normalizedClause}`);
 
     return undefined;
   }
@@ -415,30 +417,40 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
   const data = getRawDataObject(tableData);
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][T22P2][LOOKUP START]", {
-      clause: normalizedClause,
-      fieldName: field.name,
-      dataKeys: Object.keys(data),
-    });
+    // console.log("[DOCX][T22P2][LOOKUP START]", {
+    //   clause: normalizedClause,
+    //   fieldName: field.name,
+    //   dataKeys: Object.keys(data),
+    // });
   }
 
   const rawValue = findValueByFieldName(data, field.name);
   const value = getActualValue(rawValue);
-
-  if (DOCX_DEBUG) {
-    console.log("[DOCX][T22P2][LOOKUP RESULT]", {
-      clause: normalizedClause,
+   if (normalizedClause === "1.1") {
+    console.log("[T22P2 CLAUSE 1.1 CHECK]", {
+      clauseNumber: normalizedClause,
       fieldName: field.name,
+      dataKeys: Object.keys(data),
       rawValue: debugValue(rawValue),
-      finalValue: debugValue(value),
-      hasValue: hasValue(value),
+      foundValue: debugValue(value),
+      formattedValue: formatValue(value),
     });
   }
 
+  if (DOCX_DEBUG) {
+    // console.log("[DOCX][T22P2][LOOKUP RESULT]", {
+    //   clause: normalizedClause,
+    //   fieldName: field.name,
+    //   rawValue: debugValue(rawValue),
+    //   finalValue: debugValue(value),
+    //   hasValue: hasValue(value),
+    // });
+  }
+
   if (!hasValue(value)) {
-    console.warn(
-      `[DOCX][T22P2][EMPTY VALUE] ${normalizedClause} | ${field.name}`,
-    );
+    // console.warn(
+    //   `[DOCX][T22P2][EMPTY VALUE] ${normalizedClause} | ${field.name}`,
+    // );
 
     return undefined;
   }
@@ -542,9 +554,11 @@ const extractTable22ClauseNumber = (value) => {
     .trim()
     .replace(/\s+/g, "");
 
-  const match = text.match(/^(?:\[)?(\d{1,2}\.\d{1,2})(?:\])?$/);
+  const match = text.match(/^\[?([A-Z]?\d+(?:\.\d+)+)\]?$/i);
 
-  return match ? normalizeClauseNumber(match[1]) : "";
+  return match
+    ? normalizeClauseNumber(match[1])
+    : "";
 };
 
 /* -------------------------------------------------------------------------- */
@@ -560,6 +574,8 @@ const getTable22RowInfo = (rowXml) => {
   const secondCellText = getCellText(cells[1][0]);
 
   if (!firstCellText && !secondCellText) return null;
+
+
 
   const clauseNumber = extractTable22ClauseNumber(stripXml(cells[0][0]));
 
@@ -588,22 +604,22 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
   const clauseFieldMap = createTable22Part2ClauseFieldMap(fields);
 
   if (DOCX_DEBUG) {
-    console.log(
-      "[DOCX][T22P2][TEMPLATE ROWS]",
-      rows
-        .map((rowMatch) => {
-          const info = getTable22RowInfo(rowMatch[0]);
+    // console.log(
+    //   "[DOCX][T22P2][TEMPLATE ROWS]",
+    //   rows
+    //     .map((rowMatch) => {
+    //       const info = getTable22RowInfo(rowMatch[0]);
 
-          return info
-            ? {
-                clause: info.clauseNumber,
-                label: info.label,
-                cells: info.cellCount,
-              }
-            : null;
-        })
-        .filter(Boolean),
-    );
+    //       return info
+    //         ? {
+    //             clause: info.clauseNumber,
+    //             label: info.label,
+    //             cells: info.cellCount,
+    //           }
+    //         : null;
+    //     })
+    //     .filter(Boolean),
+    // );
   }
 
   // Process bottom-to-top to preserve original XML offsets.
@@ -629,9 +645,9 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
       unmappedRows++;
 
       if (DOCX_DEBUG) {
-        console.warn(
-          `[DOCX][T22P2][ROW UNMAPPED] ${clauseNumber} | ${rowInfo.label}`,
-        );
+        // console.warn(
+        //   `[DOCX][T22P2][ROW UNMAPPED] ${clauseNumber} | ${rowInfo.label}`,
+        // );
       }
 
       continue;
@@ -644,6 +660,7 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
       clauseNumber,
       clauseFieldMap,
     });
+    
 
     const printableValue = formatValue(value);
 
@@ -659,7 +676,7 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
           updatedXml.slice(originalRowIndex + rowXml.length);
       }
 
-      console.log(`[DOCX][T22P2][ROW BLANK] ${clauseNumber} | ${field.name}`);
+      // console.log(`[DOCX][T22P2][ROW BLANK] ${clauseNumber} | ${field.name}`);
 
       continue;
     }
@@ -675,20 +692,20 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
 
     populatedRows++;
 
-    console.log(
-      `[DOCX][T22P2][ROW POPULATED] ${clauseNumber} | ` +
-        `${field.name} | ${printableValue}`,
-    );
+    // console.log(
+    //   `[DOCX][T22P2][ROW POPULATED] ${clauseNumber} | ` +
+    //     `${field.name} | ${printableValue}`,
+    // );
   }
 
-  console.log("[DOCX][T22P2][SUMMARY]", {
-    totalTemplateRows: rows.length,
-    totalMappings: clauseFieldMap.size,
-    mappedRows,
-    populatedRows,
-    rowsWithoutValues: missingValueRows,
-    unmappedRows,
-  });
+  // console.log("[DOCX][T22P2][SUMMARY]", {
+  //   totalTemplateRows: rows.length,
+  //   totalMappings: clauseFieldMap.size,
+  //   mappedRows,
+  //   populatedRows,
+  //   rowsWithoutValues: missingValueRows,
+  //   unmappedRows,
+  // });
 
   return updatedXml;
 };
@@ -730,15 +747,22 @@ export const renderTable22Part2Docx = async ({
   }
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][T22P2][RENDER START]", {
-      submissionId,
-      fieldsCount: fields.length,
-      tableIdentifier: TABLE_IDENTIFIER,
-      tableDataKeys: Object.keys(tableData),
-      dataKeys: Object.keys(getRawDataObject(tableData)),
-      rawFields: debugValue(fields, 5000),
-    });
+    // console.log("[DOCX][T22P2][RENDER START]", {
+    //   submissionId,
+    //   fieldsCount: fields.length,
+    //   tableIdentifier: TABLE_IDENTIFIER,
+    //   tableDataKeys: Object.keys(tableData),
+    //   dataKeys: Object.keys(getRawDataObject(tableData)),
+    //   rawFields: debugValue(fields, 5000),
+    // });
   }
+//   console.log("[T22P2][FULL TABLE DATA]", {
+//   submissionId,
+//   tableDataId: tableData._id || tableData.id,
+//   tableDataKeys: Object.keys(tableData || {}),
+//   data: debugValue(tableData.data, 10000),
+//   fullTableData: debugValue(tableData, 15000),
+// });
 
   const zip = await JSZip.loadAsync(templateBuffer);
 
@@ -770,10 +794,10 @@ export const renderTable22Part2Docx = async ({
   });
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][T22P2][RENDER COMPLETE]", {
-      submissionId,
-      outputBytes: outputBuffer.length,
-    });
+    // console.log("[DOCX][T22P2][RENDER COMPLETE]", {
+    //   submissionId,
+    //   outputBytes: outputBuffer.length,
+    // });
   }
 
   return outputBuffer;

@@ -4,7 +4,7 @@
     "subCategoryId": "md-1",
     "name": "nameaddressmanufacture",
     "label": "Name & address of the manufacturer",
-    "clauseNumber": "A1.1,1,1.1",
+    "clauseNumber": "A1.1,1,1,1.1",
     "type": "textarea",
     "placeholder": "Enter manufacturer name and address",
     "prefix":"M/s",
@@ -19,7 +19,7 @@
       "T2-2",
       "T7C-1",
       "T11-1",
-      "T22-02"
+      "T22P2-02"
     ],
     "infoImages": [
   "images/bus/Businfoimg.png"
@@ -45,7 +45,7 @@
     },
     "tables": [
       "T2-3",
-      "T22-03"
+      "T22P2-03"
     ],
     "isActive": true
   },
@@ -65,7 +65,7 @@
       "maxLength": 50
     },
     "tables": [
-      "T22-04"
+      "T22P2-04"
     ],
     "isActive": true
   },
@@ -85,7 +85,7 @@
     },
     "tables": [
       "T2-4",
-      "T22-05"
+      "T22P2-05"
     ],
     "isActive": true
   },
@@ -106,7 +106,7 @@
     },
     "tables": [
       "T2-5",
-      "T22-06"
+      "T22P2-06"
     ],
     "isActive": true
   },
@@ -140,7 +140,7 @@
     "validation": {},
     "tables": [
       "T2-6",
-      "T22-07"
+      "T22P2-07"
     ],
     "isActive": true
   },
@@ -352,7 +352,7 @@
     "options": [],
     "validation": {},
     "tables": [
-      "T22-12",
+      "T22P2-12",
       "T22P1-1"
     ],
     "isActive": true
@@ -370,7 +370,7 @@
     "options": [],
     "validation": {},
     "tables": [
-      "T22-13",
+      "T22P2-13",
       "T22P1-2"
     ],
     "isActive": true
@@ -405,7 +405,7 @@
     "options": [],
     "validation": {},
     "tables": [
-      "T2-14",
+      "T22P2-14",
       "T22P1-4"
     ],
     "isActive": true

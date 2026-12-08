@@ -169,14 +169,22 @@ const findValueByFieldName = (object, fieldName) => {
   }
 
   // Direct or case-insensitive key lookup.
-  for (const [key, value] of Object.entries(object)) {
-    if (String(key).trim().toLowerCase() === target) {
-      if (hasValue(value)) {
-        return value;
-      }
+  // Search matching field names, but do not return metadata objects.
+for (const [key, value] of Object.entries(object)) {
+  if (String(key).trim().toLowerCase() === target) {
+    if (
+      value === null ||
+      value === undefined ||
+      typeof value !== "object"
+    ) {
+      return value;
+    }
+
+    if (Array.isArray(value)) {
+      return value;
     }
   }
-
+}
   // Recursive lookup.
   for (const value of Object.values(object)) {
     const found = findValueByFieldName(value, fieldName);
@@ -194,19 +202,18 @@ const getFieldValue = (data, field) => {
     return undefined;
   }
 
-  // Prefer the field's own subcategory.
-  if (field.subCategoryId && data[field.subCategoryId]) {
-    const categoryValue = findValueByFieldName(
-      data[field.subCategoryId],
-      field.name,
-    );
+  // If a subcategory is specified, search only inside that subcategory.
+  if (field.subCategoryId) {
+    const categoryData = data?.[field.subCategoryId];
 
-    if (categoryValue !== undefined) {
-      return categoryValue;
+    if (!categoryData) {
+      return undefined;
     }
+
+    return findValueByFieldName(categoryData, field.name);
   }
 
-  // Fallback for differently nested data.
+  // Global fallback only when no subcategory is specified.
   return findValueByFieldName(data, field.name);
 };
 
@@ -631,27 +638,23 @@ const patchTable8DocumentXml = ({
 
     let updatedRow = rowXml;
 
-    // Column 3: Name of Manufacturer.
-    if (manufacturerValues.length) {
-      updatedRow = setRowCellValues(
-        updatedRow,
-        COLUMN.MANUFACTURER,
-        manufacturerValues,
-      );
-    }
+// Always update both mapped cells.
+// Empty arrays will clear existing template content.
+updatedRow = setRowCellValues(
+  updatedRow,
+  COLUMN.MANUFACTURER,
+  manufacturerValues
+);
 
-    // Column 4: TAC / BIS License / Test Report.
-    if (identificationValues.length) {
-      updatedRow = setRowCellValues(
-        updatedRow,
-        COLUMN.TAC_BIS,
-        identificationValues,
-      );
-    }
+updatedRow = setRowCellValues(
+  updatedRow,
+  COLUMN.TAC_BIS,
+  identificationValues
+);
 
-    if (updatedRow === rowXml) {
-      continue;
-    }
+if (updatedRow === rowXml) {
+  continue;
+}
 
     const rowPosition = updatedTable.indexOf(rowXml);
 
