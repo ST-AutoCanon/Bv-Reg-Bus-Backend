@@ -1,49 +1,43 @@
-
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-// Always save inside the backend project's uploads/vehicles folder
-const uploadDirectory = path.join(
-  __dirname,
-  "..",
-  "uploads",
-  "vehicles"
-);
+const uploadDir = path.join(__dirname, "../uploads/vehicleimage");
 
-if (!fs.existsSync(uploadDirectory)) {
-  fs.mkdirSync(uploadDirectory, { recursive: true });
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
 }
-
-console.log("[Vehicle Upload] Directory:", uploadDirectory);
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, uploadDirectory);
+    cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {
-    const extension = path.extname(file.originalname);
+    const uniqueName =
+      `vehicle-${Date.now()}-${Math.round(Math.random() * 1e9)}` +
+      path.extname(file.originalname).toLowerCase();
 
-    const filename = `${Date.now()}-${Math.round(
-      Math.random() * 1e9
-    )}${extension}`;
-
-    cb(null, filename);
+    cb(null, uniqueName);
   },
 });
 
+const fileFilter = (req, file, cb) => {
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (allowedTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(new Error("Only JPG, PNG, and WEBP images are allowed"));
+  }
+};
+
 const uploadVehicleImage = multer({
   storage,
+  fileFilter,
   limits: {
+    files: 1,
     fileSize: 5 * 1024 * 1024,
-  },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype.startsWith("image/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only image files are allowed."));
-    }
   },
 });
 
