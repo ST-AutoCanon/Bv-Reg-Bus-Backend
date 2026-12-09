@@ -287,6 +287,41 @@ const formatValue = (value) => {
   return "";
 };
 
+
+/* -------------------------------------------------------------------------- */
+/* APPLY FIELD PREFIX AND SUFFIX                                              */
+/* -------------------------------------------------------------------------- */
+
+const formatFieldValue = (value, field = {}) => {
+  const actualValue = getActualValue(value);
+
+  if (actualValue === undefined) {
+    return "";
+  }
+
+  const formattedValue = formatValue(actualValue);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  // Add a space between prefix and value when needed.
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  // Add a space between value and suffix when needed.
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
+
 /* -------------------------------------------------------------------------- */
 /* FIND VALUE BY FIELD NAME                                                  */
 /* -------------------------------------------------------------------------- */
@@ -771,7 +806,7 @@ const patchTable3DocumentXml = ({ documentXml, tableData, fields }) => {
     /**
      * Format only the actual answer.
      */
-    const printableValue = formatValue(value);
+    const printableValue = formatFieldValue(value, field);
 
     if (!printableValue) {
       missingValueRows++;

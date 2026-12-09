@@ -6,7 +6,8 @@ import Table8 from "../mongoSchemas/bus/T8.js";
 import Table11 from "../mongoSchemas/bus/T11.js";
 import Table13 from "../mongoSchemas/bus/T13.js";
 
-import Table22 from "../mongoSchemas/bus/T22.js";
+import Table22P1 from "../mongoSchemas/bus/T22P1.js";
+import Table22P2 from "../mongoSchemas/bus/T22P2.js";
 import Table22B from "../mongoSchemas/bus/T22B.js";
 import Table22C from "../mongoSchemas/bus/T22C.js";
 import Table22D from "../mongoSchemas/bus/T22D.js";
@@ -22,7 +23,8 @@ export const TABLE_MODELS = {
   table11: Table11,
   table13: Table13,
 
-  table22: Table22,
+   table22Part1: Table22P1,
+  table22Part2: Table22P2,
   table22B: Table22B,
   table22C: Table22C,
   table22D: Table22D,

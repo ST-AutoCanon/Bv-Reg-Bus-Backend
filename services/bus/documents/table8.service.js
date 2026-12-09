@@ -309,13 +309,23 @@ const getFormattedFieldValue = (data, field) => {
   }
 
   const formatted = formatValue(value);
-  const prefix = String(field.prefix ?? "").trim();
 
-  if (prefix && formatted) {
-    return `${prefix} ${formatted}`;
+  if (!formatted) {
+    return "";
   }
 
-  return formatted;
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formatted}${suffixText}`;
 };
 
 /* -------------------------------------------------------------------------- */

@@ -193,6 +193,37 @@ const formatValue = (value) => {
   return "";
 };
 
+/* -------------------------------------------------------------------------- */
+/* APPLY FIELD PREFIX AND SUFFIX                                              */
+/* -------------------------------------------------------------------------- */
+
+const formatFieldValue = (value, field = {}) => {
+  const actualValue = getActualValue(value);
+
+  if (actualValue === undefined) {
+    return "";
+  }
+
+  const formattedValue = formatValue(actualValue);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
 const findValueByFieldName = (object, fieldName, path = "data", depth = 0) => {
   if (
     object === null ||
@@ -397,7 +428,7 @@ const patchDocumentXml = ({ documentXml, tableData, fields }) => {
       clauseNumber: info.clauseNumber,
       clauseFieldMap,
     });
-    const printableValue = formatValue(value);
+   const printableValue = formatFieldValue(value, field);
     const updatedRow = setLastCellValue(rowXml, printableValue);
 
     if (updatedRow !== rowXml) {

@@ -248,6 +248,27 @@ const formatValue = (value) => {
   return "";
 };
 
+const formatFieldValue = (value, field = {}) => {
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
 /* -------------------------------------------------------------------------- */
 /* FIND VALUE BY FIELD NAME                                                   */
 /* -------------------------------------------------------------------------- */
@@ -490,8 +511,7 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
 
 const createValueParagraph = (existingParagraph, value) => {
   const printableValue = formatValue(value);
-  const text = escapeXml(printableValue);
-
+   const text = escapeXml(String(value ?? ""));
   const pPrMatch = existingParagraph?.match(/<w:pPr\b[\s\S]*?<\/w:pPr>/);
 
   const pPr = pPrMatch?.[0] || "";
@@ -771,7 +791,7 @@ const patchTable22Part1DocumentXml = ({ documentXml, tableData, fields }) => {
           clauseFieldMap,
         });
 
-        const printableValue = formatValue(value);
+        const printableValue = formatFieldValue(value, field);
 
         if (!printableValue) {
           missingValueRows++;
@@ -856,7 +876,7 @@ const patchTable22Part1DocumentXml = ({ documentXml, tableData, fields }) => {
       continue;
     }
 
-    const printableValue = formatValue(value);
+    const printableValue = formatFieldValue(value, field);
 
     if (!printableValue) {
       missingValueRows++;

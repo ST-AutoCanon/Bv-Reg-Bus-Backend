@@ -9,6 +9,10 @@ import { renderTable6Docx } from "./table6.service.js";
 import { renderTable11Docx } from "./table11.service.js";
 import { renderTable7CDocx } from "./table7c.service.js";
 import { renderTable8Docx } from "./table8.service.js";
+import { renderTable13Docx } from "./table13.service.js";
+import {renderTable22BDocx} from "./table22B.service.js";
+import {renderTable22CDocx} from "./table22C.service.js";
+import {renderTable22DDocx} from "./table22D.service.js";
 
 import { patchSealSignFooters } from "./sealSignFooter.service.js";
 
@@ -26,6 +30,10 @@ const documentRenderers = new Map([
   ["T11", renderTable11Docx],
   ["T22P1", renderTable22Part1Docx],
   ["T22P2", renderTable22Part2Docx],
+  ["T13",renderTable13Docx],
+  ["T22B",renderTable22BDocx],
+  ["T22C",renderTable22CDocx],
+  ["T22D",renderTable22DDocx],
 ]);
 
 /* -------------------------------------------------------------------------- */

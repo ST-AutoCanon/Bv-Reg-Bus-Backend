@@ -213,6 +213,38 @@ const formatValue = (value) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/* APPLY FIELD PREFIX AND SUFFIX                                              */
+/* -------------------------------------------------------------------------- */
+
+const formatFieldValue = (value, field = {}) => {
+  const actualValue = getActualValue(value);
+
+  if (actualValue === undefined) {
+    return "";
+  }
+
+  const formattedValue = formatValue(actualValue);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
+
+/* -------------------------------------------------------------------------- */
 /* FIND VALUE BY FIELD NAME                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -617,7 +649,7 @@ const patchTable7CDocumentXml = ({ documentXml, tableData, fields }) => {
       // Ordinary Table 7C rows have clause, description and answer cells.
       // Write to the final physical cell, preserving its cell properties.
 
-      const printableValue = formatValue(value);
+     const printableValue = formatFieldValue(value, field);
       const lastCellIndex = rowInfo.cellCount - 1;
 
       replacements = new Map([[lastCellIndex, printableValue]]);

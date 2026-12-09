@@ -194,29 +194,24 @@ export const TABLE_DOCUMENTS = {
   /* ---------------------------------------------------------------------- */
 
   table22Part1: {
-    key: "table22Part1",
-
-    modelKey: "table22",
-    modelName: "Table22",
-
-    fieldTableName: "T22P1",
-
-    label: "Table 22 (Part 1)",
-
-    template: path.resolve(TEMPLATE_DIR, "Table 22 (Part 1).docx"),
-
-    fileName: "Table 22 (Part 1).docx",
-  },
+  key: "table22Part1",
+  modelKey: "table22Part1",
+  modelName: "Table22P1",
+  fieldTableName: "T22P1",
+  label: "Table 22 (Part 1)",
+  template: path.resolve(TEMPLATE_DIR, "Table 22 (Part 1).docx"),
+  fileName: "Table 22 (Part 1).docx",
+},
 
   /* ---------------------------------------------------------------------- */
   /* TABLE 22 - PART 2                                                       */
   /* ---------------------------------------------------------------------- */
 
   table22Part2: {
-    key: "table22Part2",
+  key: "table22Part2",
 
-    modelKey: "table22",
-    modelName: "Table22",
+  modelKey: "table22Part2",
+  modelName: "Table22P2",
 
     fieldTableName: "T22P2",
 

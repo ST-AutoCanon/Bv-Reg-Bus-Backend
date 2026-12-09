@@ -99,6 +99,27 @@ const formatValue = (value) => {
   return String(value);
 };
 
+const formatFieldValue = (value, field = {}) => {
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
 const findValueByFieldName = (object, fieldName) => {
   if (!object || typeof object !== "object" || !fieldName) {
     return undefined;
@@ -335,8 +356,8 @@ const patchTable22DDocumentXml = (
     // Leave existing template values untouched when no submitted value exists.
     if (!hasValue(rawValue)) continue;
 
-    const value = formatValue(rawValue);
-    if (!value) continue;
+    const value = formatFieldValue(rawValue, field);
+if (!value) continue;
 
     const updatedRow = setLastCellValue(rowXml, value);
     const position = updatedXml.lastIndexOf(rowXml);
