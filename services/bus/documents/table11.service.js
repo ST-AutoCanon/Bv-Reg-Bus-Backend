@@ -105,6 +105,27 @@ function formatValue(value) {
   return String(value ?? "");
 }
 
+function formatFieldValue(value, field = {}) {
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+}
+
 /* -------------------------------------------------------------------------- */
 /* FIND SUBMISSION VALUE                                                      */
 /* -------------------------------------------------------------------------- */
@@ -414,8 +435,7 @@ function replaceCellText(cellXml, value) {
 
   const rPr = firstRun.match(/<w:rPr\b[\s\S]*?<\/w:rPr>/)?.[0] ?? "";
 
-  const text = escapeXml(formatValue(value));
-
+const text = escapeXml(String(value ?? ""));
   const replacement =
     `<w:p>${pPr}` +
     `<w:r>${rPr}` +
@@ -519,8 +539,9 @@ function updateLabelledRow(rowXml, fields, tableData) {
     });
   }
 
-  return replaceCellAt(rowXml, valueCellIndex, value);
-}
+const formattedValue = formatFieldValue(value, field);
+
+return replaceCellAt(rowXml, valueCellIndex, formattedValue);}
 
 /* -------------------------------------------------------------------------- */
 /* MONTH CODE ROWS                                                            */
@@ -603,8 +624,9 @@ function updateMonthRow(rowXml, fields, tableData) {
   }
 
   // Columns: Month | Month Code | Year | Year Code
-  return replaceCellAt(rowXml, 1, value);
-}
+const formattedValue = formatFieldValue(value, field);
+
+return replaceCellAt(rowXml, 1, formattedValue);}
 
 /* -------------------------------------------------------------------------- */
 /* PATCH DOCUMENT XML                                                         */

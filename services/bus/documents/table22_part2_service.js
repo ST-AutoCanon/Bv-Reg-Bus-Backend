@@ -215,6 +215,27 @@ const formatValue = (value) => {
   return "";
 };
 
+const formatFieldValue = (value, field = {}) => {
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
 /* -------------------------------------------------------------------------- */
 /* FIND VALUE BY FIELD NAME                                                   */
 /* -------------------------------------------------------------------------- */
@@ -464,7 +485,7 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
 
 const createValueParagraph = (existingParagraph, value) => {
   const printableValue = formatValue(value);
-  const text = escapeXml(printableValue);
+  const text = escapeXml(String(value ?? ""));
 
   const pPr = existingParagraph?.match(/<w:pPr\b[\s\S]*?<\/w:pPr>/)?.[0] || "";
 
@@ -587,6 +608,8 @@ const getTable22RowInfo = (rowXml) => {
   };
 };
 
+
+
 /* -------------------------------------------------------------------------- */
 /* PATCH TABLE 22 PART 2 DOCUMENT XML                                         */
 /* -------------------------------------------------------------------------- */
@@ -662,7 +685,7 @@ const patchTable22Part2DocumentXml = ({ documentXml, tableData, fields }) => {
     });
     
 
-    const printableValue = formatValue(value);
+    const printableValue = formatFieldValue(value, field);
 
     if (!printableValue) {
       missingValueRows++;
@@ -745,6 +768,16 @@ export const renderTable22Part2Docx = async ({
       `Table 22 data does not belong to submission ${submissionId}.`,
     );
   }
+  console.log("[T22P2 DOCX DATA CHECK]", {
+  submissionId,
+  tableDataKeys: Object.keys(tableData || {}),
+  dataKeys: Object.keys(tableData?.data || {}),
+  manufacturerNameAddress: tableData?.data?.nameaddressmanufacture,
+  fieldsCount: fields.length,
+  matchingField: fields.find(
+    (field) => field.name === "nameaddressmanufacture"
+  ),
+});
 
   if (DOCX_DEBUG) {
     // console.log("[DOCX][T22P2][RENDER START]", {

@@ -129,6 +129,27 @@ const formatValue = (value) => {
   return String(value);
 };
 
+const formatFieldValue = (value, field = {}) => {
+  const formattedValue = formatValue(value);
+
+  if (!formattedValue) {
+    return "";
+  }
+
+  const prefix = String(field.prefix ?? "");
+  const suffix = String(field.suffix ?? "");
+
+  const prefixText = prefix
+    ? `${prefix}${/\s$/.test(prefix) ? "" : " "}`
+    : "";
+
+  const suffixText = suffix
+    ? `${/^\s/.test(suffix) ? "" : " "}${suffix}`
+    : "";
+
+  return `${prefixText}${formattedValue}${suffixText}`;
+};
+
 /* -------------------------------------------------------------------------- */
 /* RECURSIVE FIELD VALUE LOOKUP                                                */
 /* -------------------------------------------------------------------------- */
@@ -262,7 +283,7 @@ const getValueForClause = (clause, clauseFieldMap, rawData) => {
 
   if (!hasValue(value)) return "";
 
-  return formatValue(value);
+  return formatFieldValue(value, field);
 };
 
 /* -------------------------------------------------------------------------- */
