@@ -4,6 +4,7 @@ import {
   getSealSignById,
   updateSealSign,
   deleteSealSign,
+  deleteSealSignImage,
 } from "../../services/bus/sealSignService.js";
 
 /*
@@ -34,7 +35,8 @@ const getImageUrl = (req) => {
     return null;
   }
 
-  return `/uploads/seal-sign/${req.file.filename}`;
+  // return `/uploads/seal-sign/${req.file.filename}`;
+    return `/sealSignUploads/${req.file.filename}`;
 };
 
 /*
@@ -230,6 +232,42 @@ export const deleteSealSignController = async (req, res) => {
     return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Failed to delete Seal & Sign",
+    });
+  }
+};
+
+/*
+|--------------------------------------------------------------------------
+| DELETE ONLY SEAL & SIGN IMAGE
+|--------------------------------------------------------------------------
+| DELETE /api/bus/seal-sign/:id/image
+|--------------------------------------------------------------------------
+*/
+
+export const deleteSealSignImageController = async (req, res) => {
+  try {
+    const userId = getAuthenticatedUserId(req);
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const result = await deleteSealSignImage(userId, req.params.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Seal & Signature image deleted successfully",
+      data: result,
+    });
+  } catch (error) {
+    console.error("Delete Seal & Sign Image Error:", error);
+
+    return res.status(error.statusCode || 500).json({
+      success: false,
+      message: error.message || "Failed to delete Seal & Signature image",
     });
   }
 };

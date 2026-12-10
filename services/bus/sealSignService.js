@@ -77,7 +77,12 @@ const validateSubmission = async (userId, submissionId) => {
 const validateSealSignFields = (body = {}) => {
   const errors = {};
 
-  const allowedFields = ["documentNumber", "name", "designation"];
+  const allowedFields = [
+    "documentNumber",
+    "name",
+    "designation",
+    "manufacturer",
+  ];
 
   for (const field of allowedFields) {
     const value = body[field];
@@ -180,6 +185,7 @@ export const createSealSign = async (
       documentNumber: body.documentNumber?.trim() || "",
       name: body.name?.trim() || "",
       designation: body.designation?.trim() || "",
+      manufacturer: body.manufacturer?.trim() || "",
 
       image: imageUrl || "",
 
@@ -274,7 +280,12 @@ export const updateSealSign = async (
 
   validateSealSignFields(body);
 
-  const allowedFields = ["documentNumber", "name", "designation"];
+  const allowedFields = [
+    "documentNumber",
+    "name",
+    "designation",
+    "manufacturer",
+  ];
 
   for (const field of allowedFields) {
     if (body[field] !== undefined) {
@@ -335,5 +346,50 @@ export const deleteSealSign = async (userId, id) => {
 
   return {
     message: "Seal & Sign deleted successfully",
+  };
+};
+
+/*
+|--------------------------------------------------------------------------
+| DELETE ONLY SEAL & SIGN IMAGE
+|--------------------------------------------------------------------------
+| Deletes the image file and clears the image field.
+| Preserves the record and all text fields.
+|--------------------------------------------------------------------------
+*/
+
+export const deleteSealSignImage = async (userId, id) => {
+  validateUser(userId);
+
+  validateObjectId(id, "Seal & Sign ID");
+
+  const sealSign = await SealSign.findOne({
+    _id: id,
+    uploadedBy: userId,
+  });
+
+  if (!sealSign) {
+    throw new ServiceError("Seal & Sign record not found", 404);
+  }
+
+  await validateSubmission(userId, sealSign.submissionId);
+
+  if (!sealSign.image) {
+    throw new ServiceError("No image found to delete", 404);
+  }
+
+  const oldImage = sealSign.image;
+
+  // Clear only the image field in the database.
+  sealSign.image = "";
+
+  await sealSign.save();
+
+  // Delete the old image from backend storage.
+  await deleteStoredImage(oldImage);
+
+  return {
+    message: "Seal & Signature image deleted successfully",
+    data: sealSign,
   };
 };

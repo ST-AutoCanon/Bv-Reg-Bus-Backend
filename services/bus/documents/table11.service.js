@@ -95,7 +95,7 @@ function formatValue(value) {
       }
     }
 
-    return JSON.stringify(value);
+    return "";
   }
 
   if (typeof value === "boolean") {
@@ -131,9 +131,16 @@ function formatFieldValue(value, field = {}) {
 /* -------------------------------------------------------------------------- */
 
 function findValueByFieldName(data, fieldName, depth = 0) {
-  if (data === null || data === undefined || depth > 30) {
+  if (
+    data === null ||
+    data === undefined ||
+    depth > 30 ||
+    typeof data !== "object"
+  ) {
     return undefined;
   }
+
+  const target = String(fieldName).trim().toLowerCase();
 
   if (Array.isArray(data)) {
     for (const item of data) {
@@ -145,21 +152,56 @@ function findValueByFieldName(data, fieldName, depth = 0) {
     return undefined;
   }
 
-  if (typeof data !== "object") {
+  // First check for an exact field-name match.
+  const key = Object.keys(data).find(
+    (item) => item.trim().toLowerCase() === target,
+  );
+
+  if (key !== undefined) {
+    const matchedValue = data[key];
+
+    // Accept primitive values.
+    if (
+      matchedValue === null ||
+      matchedValue === undefined ||
+      typeof matchedValue !== "object"
+    ) {
+      return matchedValue;
+    }
+
+    // Accept actual wrapped field values.
+    if (Array.isArray(matchedValue)) {
+      return matchedValue;
+    }
+
+    for (const wrapperKey of [
+      "value",
+      "answer",
+      "text",
+      "displayValue",
+      "selectedValue",
+    ]) {
+      if (Object.prototype.hasOwnProperty.call(matchedValue, wrapperKey)) {
+        return matchedValue[wrapperKey];
+      }
+    }
+
+    // Do not return metadata objects such as tableId/clauseNumber.
     return undefined;
   }
 
-  const key = Object.keys(data).find(
-    (item) => item.toLowerCase() === String(fieldName).toLowerCase(),
-  );
-
-  if (key !== undefined && hasValue(data[key])) {
-    return data[key];
-  }
-
-  for (const value of Object.values(data)) {
-    if (value && typeof value === "object") {
-      const found = findValueByFieldName(value, fieldName, depth + 1);
+  // Search nested sections.
+  for (const [nestedKey, nestedValue] of Object.entries(data)) {
+    if (
+      nestedValue &&
+      typeof nestedValue === "object" &&
+      !["tableId", "clauseNumber"].includes(nestedKey)
+    ) {
+      const found = findValueByFieldName(
+        nestedValue,
+        fieldName,
+        depth + 1,
+      );
 
       if (hasValue(found)) return found;
     }

@@ -555,6 +555,15 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
 
   const rawValue = findValueByFieldName(data, field.name);
 
+  console.log("[T3][RAW VARIANT DATA]", {
+  clause: normalizedClause,
+  fieldName: field.name,
+  rawValue: debugValue(
+    data[field.name] ?? rawValue,
+    3000
+  ),
+});
+
   // Final safety filter.
   const value = getActualValue(rawValue);
 
@@ -653,6 +662,29 @@ const setLastCellValue = (rowXml, value) => {
   );
 };
 
+
+const setCellValue = (rowXml, cellIndex, value) => {
+  const cells = getCells(rowXml);
+
+  if (!cells[cellIndex]) return rowXml;
+
+  const cell = cells[cellIndex][0];
+  const openingTag = cell.match(/^<w:tc\b[^>]*>/)?.[0] || "<w:tc>";
+  const tcPr = cell.match(/<w:tcPr\b[\s\S]*?<\/w:tcPr>/)?.[0] || "";
+  const paragraph = cell.match(/<w:p\b[\s\S]*?<\/w:p>/)?.[0] || "";
+
+  const newCell =
+    `${openingTag}${tcPr}${createValueParagraph(paragraph, value)}</w:tc>`;
+
+  const cellIndexInRow = rowXml.indexOf(cell);
+
+  return (
+    rowXml.slice(0, cellIndexInRow) +
+    newCell +
+    rowXml.slice(cellIndexInRow + cell.length)
+  );
+};
+
 /* -------------------------------------------------------------------------- */
 /* EXTRACT CLAUSE NUMBER                                                      */
 /* -------------------------------------------------------------------------- */
@@ -737,6 +769,22 @@ const patchTable3DocumentXml = ({ documentXml, tableData, fields }) => {
     const originalRowIndex = rowMatch.index;
 
     const rowInfo = getRowInfo(rowXml);
+
+
+    // Set the missing Variant 4 heading in the B2.0 Weights header row.
+if (
+  rowInfo?.clauseNumber === "B2.0" &&
+  rowInfo.label.includes("weights")
+) {
+  const updatedRow = setCellValue(rowXml, 6, "Variant 4");
+
+  updatedXml =
+    updatedXml.slice(0, originalRowIndex) +
+    updatedRow +
+    updatedXml.slice(originalRowIndex + rowXml.length);
+
+  continue;
+}
 
     if (!rowInfo) {
       continue;

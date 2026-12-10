@@ -464,6 +464,20 @@ const patchDocumentXml = ({ documentXml, tableData, fields }) => {
   return updatedXml;
 };
 
+
+const removeTrailingPageBreaks = (xml) => {
+  return xml.replace(
+    /<w:p\b[^>]*>(?:(?!<\/w:p>)[\s\S])*?<w:br\b[^>]*w:type=["']page["'][^>]*\/?>(?:(?!<\/w:p>)[\s\S])*?<\/w:p>(?=\s*(?:<w:sectPr\b|<\/w:body>))/g,
+    (paragraph) => {
+      const text = stripXml(
+        paragraph.replace(/<w:br\b[^>]*\/?>/g, "")
+      );
+
+      return text ? paragraph : "";
+    }
+  );
+};
+
 /* -------------------------------------------------------------------------- */
 /* RENDER DOCX                                                                */
 /* -------------------------------------------------------------------------- */
@@ -521,6 +535,9 @@ export const renderTable6Docx = async ({
     tableData,
     fields,
   });
+
+  // Remove trailing explicit page breaks.
+updatedDocumentXml = removeTrailingPageBreaks(updatedDocumentXml);
 
   zip.file("word/document.xml", updatedDocumentXml);
 

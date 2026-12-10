@@ -344,7 +344,7 @@
     "subCategoryId": "mpd-1",
     "name": "busBodyBuilderCategory",
     "label": "Bus Body Builder Category",
-    "clauseNumber": "1.10.2,1.1",
+    "clauseNumber": "1.10.1,1.1",
     "type": "text",
     "placeholder": "Enter bus body builder category",
     "isRequired": false,
@@ -362,7 +362,7 @@
     "subCategoryId": "mpd-1",
     "name": "zabProvisionalCertificateDetails",
     "label": "ZAB Provisional Certificate Details",
-    "clauseNumber": "1.11,1.2",
+    "clauseNumber": "1.10.2,1.2",
     "type": "textarea",
     "placeholder": "Enter certificate number and date",
     "isRequired": false,
@@ -397,7 +397,7 @@
     "subCategoryId": "mpd-1",
     "name": "baseCmvrComplianceCertificateDetails",
     "label": "Base CMVR Compliance Certificate Details",
-    "clauseNumber": "A1.7.3,1.4",
+    "clauseNumber": "1.11,1.4",
     "type": "textarea",
     "placeholder": "Enter certificate number and date",
     "isRequired": false,
@@ -1381,23 +1381,7 @@
     ],
     "isActive": true
   },
-  {
-    "id": "weights",
-    "subCategoryId": "wd-1",
-    "name": "weights",
-    "label": "Weights",
-    "clauseNumber": "B2.0",
-    "type": "number",
-    "placeholder": "Enter weights",
-    "isRequired": false,
-    "displayOrder": 1,
-    "options": [],
-    "validation": {},
-    "tables": [
-      "T3-24"
-    ],
-    "isActive": true
-  },
+
   {
     "id": "vehicle-kerb-weight",
     "subCategoryId": "wd-1",
