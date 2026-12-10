@@ -27,6 +27,11 @@ const sealSignSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    manufacturer: {
+      type: String,
+      default: "",
+      trim: true,
+    },
 
     image: {
       type: String,
