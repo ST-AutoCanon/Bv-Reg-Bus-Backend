@@ -755,7 +755,7 @@ export const renderTable2Docx = async ({
 
   const documentXml = await documentFile.async("string");
 
-  const updatedDocumentXml = patchTable2DocumentXml({
+     let updatedDocumentXml = patchTable2DocumentXml({
     documentXml,
     tableData,
     fields,
