@@ -376,13 +376,13 @@ const findValueByFieldName = (object, fieldName, path = "data", depth = 0) => {
     const actualValue = getActualValue(rawValue);
 
     if (DOCX_DEBUG) {
-      console.log("[DOCX][FIELD MATCH]", {
-        fieldName,
-        path: `${path}.${key}`,
-        rawValue: debugValue(rawValue),
-        extractedValue: debugValue(actualValue),
-        isMetadataOnly: actualValue === undefined,
-      });
+      // console.log("[DOCX][FIELD MATCH]", {
+      //   fieldName,
+      //   path: `${path}.${key}`,
+      //   rawValue: debugValue(rawValue),
+      //   extractedValue: debugValue(actualValue),
+      //   isMetadataOnly: actualValue === undefined,
+      // });
     }
 
     return actualValue;
@@ -408,6 +408,12 @@ const findValueByFieldName = (object, fieldName, path = "data", depth = 0) => {
 
   return undefined;
 };
+
+const getVariantValue = (data, fieldName, variant) => {
+  const key = `${fieldName}_${variant}`;
+  return findValueByFieldName(data, key);
+};
+
 
 /* -------------------------------------------------------------------------- */
 /* FIELD DEFINITIONS                                                          */
@@ -484,12 +490,12 @@ const createTable3ClauseFieldMap = (fields = []) => {
       });
 
       if (!clauseNumber) {
-        console.warn(`[DOCX][MISSING CLAUSE] Field "${field.name}"`, {
-          tableIdentifier: field.tables[i],
-          tableIndex: i,
-          tables: field.tables,
-          clauseNumbers: field.clauseNumbers,
-        });
+        // console.warn(`[DOCX][MISSING CLAUSE] Field "${field.name}"`, {
+        //   tableIdentifier: field.tables[i],
+        //   tableIndex: i,
+        //   tables: field.tables,
+        //   clauseNumbers: field.clauseNumbers,
+        // });
 
         continue;
       }
@@ -503,10 +509,10 @@ const createTable3ClauseFieldMap = (fields = []) => {
       const existingField = map.get(normalizedClause);
 
       if (existingField && existingField.name !== field.name) {
-        console.warn(`[DOCX][DUPLICATE MAPPING] ${normalizedClause}`, {
-          existingField: existingField.name,
-          newField: field.name,
-        });
+        // console.warn(`[DOCX][DUPLICATE MAPPING] ${normalizedClause}`, {
+        //   existingField: existingField.name,
+        //   newField: field.name,
+        // });
 
         continue;
       }
@@ -514,12 +520,12 @@ const createTable3ClauseFieldMap = (fields = []) => {
       map.set(normalizedClause, field);
 
       if (DOCX_DEBUG) {
-        console.log(`[DOCX][MAPPING] ${normalizedClause} -> ${field.name}`);
+        // console.log(`[DOCX][MAPPING] ${normalizedClause} -> ${field.name}`);
       }
     }
   }
 
-  console.log("[DOCX][MAPPING SUMMARY] Total T3 mappings:", map.size);
+  // console.log("[DOCX][MAPPING SUMMARY] Total T3 mappings:", map.size);
 
   return map;
 };
@@ -538,7 +544,7 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
   const field = clauseFieldMap.get(normalizedClause);
 
   if (!field) {
-    console.warn(`[DOCX][MISSING MAPPING] ${normalizedClause}`);
+    // console.warn(`[DOCX][MISSING MAPPING] ${normalizedClause}`);
 
     return undefined;
   }
@@ -546,39 +552,39 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
   const data = getRawDataObject(tableData);
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][LOOKUP START]", {
-      clause: normalizedClause,
-      fieldName: field.name,
-      dataKeys: Object.keys(data),
-    });
+    // console.log("[DOCX][LOOKUP START]", {
+    //   clause: normalizedClause,
+    //   fieldName: field.name,
+    //   dataKeys: Object.keys(data),
+    // });
   }
 
   const rawValue = findValueByFieldName(data, field.name);
 
-  console.log("[T3][RAW VARIANT DATA]", {
-  clause: normalizedClause,
-  fieldName: field.name,
-  rawValue: debugValue(
-    data[field.name] ?? rawValue,
-    3000
-  ),
-});
+//   console.log("[T3][RAW VARIANT DATA]", {
+//   clause: normalizedClause,
+//   fieldName: field.name,
+//   rawValue: debugValue(
+//     data[field.name] ?? rawValue,
+//     3000
+//   ),
+// });
 
   // Final safety filter.
   const value = getActualValue(rawValue);
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][LOOKUP RESULT]", {
-      clause: normalizedClause,
-      fieldName: field.name,
-      rawValue: debugValue(rawValue),
-      finalValue: debugValue(value),
-      hasValue: hasValue(value),
-    });
+    // console.log("[DOCX][LOOKUP RESULT]", {
+    //   clause: normalizedClause,
+    //   fieldName: field.name,
+    //   rawValue: debugValue(rawValue),
+    //   finalValue: debugValue(value),
+    //   hasValue: hasValue(value),
+    // });
   }
 
   if (!hasValue(value)) {
-    console.warn(`[DOCX][EMPTY VALUE] ${normalizedClause} | ${field.name}`);
+    // console.warn(`[DOCX][EMPTY VALUE] ${normalizedClause} | ${field.name}`);
 
     return undefined;
   }
@@ -663,8 +669,60 @@ const setLastCellValue = (rowXml, value) => {
 };
 
 
+const setWeightVariantCellsValue = (rowXml, values) => {
+  const cells = getCells(rowXml);
+
+  // Clause | Description | Base | Variant 1 | Variant 2 | Variant 3 | Variant 4
+  if (cells.length !== 7) {
+    // console.warn("[T3] Unexpected weight row cell count:", cells.length);
+    return rowXml;
+  }
+
+  const variantValues = [
+    values.base,
+    values.variant1,
+    values.variant2,
+    values.variant3,
+    values.variant4,
+  ];
+
+  let updatedRow = rowXml;
+
+  for (let i = 4; i >= 0; i--) {
+    const cellIndex = i + 2;
+    const currentCells = getCells(updatedRow);
+    const oldCell = currentCells[cellIndex][0];
+
+    const openingTag =
+      oldCell.match(/^<w:tc\b[^>]*>/)?.[0] || "<w:tc>";
+
+    const tcPr =
+      oldCell.match(/<w:tcPr\b[\s\S]*?<\/w:tcPr>/)?.[0] || "";
+
+    const paragraph =
+      oldCell.match(/<w:p\b[\s\S]*?<\/w:p>/)?.[0] || "";
+
+    const newCell =
+      `${openingTag}${tcPr}${createValueParagraph(
+        paragraph,
+        variantValues[i] ?? ""
+      )}</w:tc>`;
+
+    const position = updatedRow.indexOf(oldCell);
+
+    updatedRow =
+      updatedRow.slice(0, position) +
+      newCell +
+      updatedRow.slice(position + oldCell.length);
+  }
+
+  return updatedRow;
+};
+
+
 const setCellValue = (rowXml, cellIndex, value) => {
   const cells = getCells(rowXml);
+  
 
   if (!cells[cellIndex]) return rowXml;
 
@@ -726,6 +784,47 @@ const getRowInfo = (rowXml) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/* WEIGHT VARIANT FIELD MAPPING                                               */
+/* -------------------------------------------------------------------------- */
+
+
+const WEIGHT_FIELDS = {
+  vehiclekerbweight: "vehicleKerbWeight",
+  frontaxle1: "frontAxle1Weight",
+  frontaxle2: "frontAxle2Weight",
+  rearaxle: "rearAxleWeight",
+};
+
+const getWeightField = (rowXml) => {
+  const cells = getCells(rowXml);
+
+  // Only process the five-column variant weight rows.
+  if (cells.length !== 7) {
+    return null;
+  }
+
+  const label = getCellText(cells[1][0]);
+
+  const normalizedLabel = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  const matchedField = Object.entries(WEIGHT_FIELDS).find(
+    ([key]) => normalizedLabel.includes(key)
+  );
+
+  // console.log("[T3][WEIGHT ROW DETECTION]", {
+  //   label,
+  //   normalizedLabel,
+  //   cellCount: cells.length,
+  //   detectedField: matchedField?.[1] || null,
+  // });
+
+  return matchedField?.[1] || null;
+};
+
+
+/* -------------------------------------------------------------------------- */
 /* PATCH T3 DOCUMENT XML                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -741,22 +840,22 @@ const patchTable3DocumentXml = ({ documentXml, tableData, fields }) => {
   const clauseFieldMap = createTable3ClauseFieldMap(fields);
 
   if (DOCX_DEBUG) {
-    console.log(
-      "[DOCX][T3 TEMPLATE ROWS]",
-      rows
-        .map((rowMatch) => {
-          const rowInfo = getRowInfo(rowMatch[0]);
+    // console.log(
+    //   "[DOCX][T3 TEMPLATE ROWS]",
+    //   rows
+    //     .map((rowMatch) => {
+    //       const rowInfo = getRowInfo(rowMatch[0]);
 
-          return rowInfo
-            ? {
-                clause: rowInfo.clauseNumber,
-                label: rowInfo.label,
-                cells: rowInfo.cellCount,
-              }
-            : null;
-        })
-        .filter(Boolean),
-    );
+    //       return rowInfo
+    //         ? {
+    //             clause: rowInfo.clauseNumber,
+    //             label: rowInfo.label,
+    //             cells: rowInfo.cellCount,
+    //           }
+    //         : null;
+    //     })
+    //     .filter(Boolean),
+    // );
   }
 
   /**
@@ -769,6 +868,72 @@ const patchTable3DocumentXml = ({ documentXml, tableData, fields }) => {
     const originalRowIndex = rowMatch.index;
 
     const rowInfo = getRowInfo(rowXml);
+
+    // Handle five weight variants in Table 3.
+
+const weightField = getWeightField(rowXml);
+
+if (weightField) {
+  const data = getRawDataObject(tableData);
+  const weightData = data["wd-1"] || data;
+
+//   console.log("[T3][WEIGHT DATA STRUCTURE]", {
+//   weightField,
+//   dataKeys: Object.keys(data),
+//   weightDataKeys: Object.keys(weightData || {}),
+//   weightData: debugValue(weightData, 5000),
+// });
+
+  const fieldDefinition = fields.find(
+    (field) => field.name === weightField
+  ) || {};
+
+  const variants = [
+    "base",
+    "variant1",
+    "variant2",
+    "variant3",
+    "variant4",
+  ];
+
+  const variantValues = {};
+
+  for (const variant of variants) {
+    const rawValue = getVariantValue(
+      weightData,
+      weightField,
+      variant
+    );
+
+    variantValues[variant] = formatFieldValue(
+      rawValue,
+      fieldDefinition
+    );
+  }
+
+  const updatedRow = setWeightVariantCellsValue(
+    rowXml,
+    variantValues
+  );
+
+  if (updatedRow !== rowXml) {
+    updatedXml =
+      updatedXml.slice(0, originalRowIndex) +
+      updatedRow +
+      updatedXml.slice(originalRowIndex + rowXml.length);
+
+    matchedRows++;
+
+    // console.log("[T3][WEIGHT VARIANT OUTPUT]", {
+    //   field: weightField,
+    //   ...variantValues,
+    // });
+  }
+
+  continue;
+}
+
+
 
 
     // Set the missing Variant 4 heading in the B2.0 Weights header row.
@@ -817,7 +982,7 @@ if (
       }
 
       if (DOCX_DEBUG) {
-        console.warn(`[DOCX][ROW UNMAPPED] ${rowInfo.clauseNumber} | blank`);
+        // console.warn(`[DOCX][ROW UNMAPPED] ${rowInfo.clauseNumber} | blank`);
       }
 
       continue;
@@ -846,7 +1011,8 @@ if (
           updatedXml.slice(originalRowIndex + rowXml.length);
       }
 
-      console.log(`[DOCX][ROW BLANK] ${rowInfo.clauseNumber} | ${field.name}`);
+      // console.log(`[DOCX][ROW BLANK] ${rowInfo.clauseNumber} | ${field.name}`);
+      //console.log
 
       continue;
     }
@@ -888,19 +1054,19 @@ if (
 
     matchedRows++;
 
-    console.log(
-      `[DOCX][ROW POPULATED] ${rowInfo.clauseNumber} | ` +
-        `${field.name} | ${printableValue}`,
-    );
+    // console.log(
+    //   `[DOCX][ROW POPULATED] ${rowInfo.clauseNumber} | ` +
+    //     `${field.name} | ${printableValue}`,
+    // );
   }
 
-  console.log("[DOCX][T3 SUMMARY]", {
-    totalTemplateRows: rows.length,
-    mappedRows,
-    populatedRows: matchedRows,
-    rowsWithoutValues: missingValueRows,
-    unmappedRows,
-  });
+  // console.log("[DOCX][T3 SUMMARY]", {
+  //   totalTemplateRows: rows.length,
+  //   mappedRows,
+  //   populatedRows: matchedRows,
+  //   rowsWithoutValues: missingValueRows,
+  //   unmappedRows,
+  // });
 
   return updatedXml;
 };
@@ -940,12 +1106,12 @@ export const renderTable3Docx = async ({
   }
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][RENDER START]", {
-      submissionId,
-      fieldsCount: fields.length,
-      tableDataKeys: Object.keys(tableData),
-      dataKeys: Object.keys(getRawDataObject(tableData)),
-    });
+    // console.log("[DOCX][RENDER START]", {
+    //   submissionId,
+    //   fieldsCount: fields.length,
+    //   tableDataKeys: Object.keys(tableData),
+    //   dataKeys: Object.keys(getRawDataObject(tableData)),
+    // });
   }
 
   const zip = await JSZip.loadAsync(templateBuffer);
@@ -976,10 +1142,10 @@ export const renderTable3Docx = async ({
   });
 
   if (DOCX_DEBUG) {
-    console.log("[DOCX][RENDER COMPLETE]", {
-      submissionId,
-      outputBytes: outputBuffer.length,
-    });
+    // console.log("[DOCX][RENDER COMPLETE]", {
+    //   submissionId,
+    //   outputBytes: outputBuffer.length,
+    // });
   }
 
   return outputBuffer;
