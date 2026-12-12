@@ -11,6 +11,7 @@ const IMAGE_CONTENT_TYPES = {
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
+  webp: "image/webp",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -132,12 +133,20 @@ const getRows = (xml) => [...String(xml).matchAll(/<w:tr\b[\s\S]*?<\/w:tr>/g)];
 
 const getCells = (xml) => [...String(xml).matchAll(/<w:tc\b[\s\S]*?<\/w:tc>/g)];
 
+// const getParagraphText = (paragraphXml) =>
+//   normalizeText(
+//     String(paragraphXml)
+//       .replace(/<w:tab\b[^>]*\/?>/g, " ")
+//       .replace(/<w:br\b[^>]*\/?>/g, " ")
+//       .replace(/<[^>]+>/g, " "),
+//   );
+
 const getParagraphText = (paragraphXml) =>
   normalizeText(
     String(paragraphXml)
       .replace(/<w:tab\b[^>]*\/?>/g, " ")
       .replace(/<w:br\b[^>]*\/?>/g, " ")
-      .replace(/<[^>]+>/g, " "),
+      .replace(/<[^>]+>/g, ""),
   );
 
 const getCellText = (cellXml) =>
@@ -190,16 +199,22 @@ const toBuffer = (value) => {
 };
 
 const detectImageType = (buffer) => {
+  // PNG
   if (
     buffer.length >= 8 &&
     buffer[0] === 0x89 &&
     buffer[1] === 0x50 &&
     buffer[2] === 0x4e &&
-    buffer[3] === 0x47
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
   ) {
     return "png";
   }
 
+  // JPEG / JPG
   if (
     buffer.length >= 3 &&
     buffer[0] === 0xff &&
@@ -209,8 +224,17 @@ const detectImageType = (buffer) => {
     return "jpg";
   }
 
+  // WEBP (RIFF....WEBP)
+  if (
+    buffer.length >= 12 &&
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return "webp";
+  }
+
   throw new Error(
-    "Unsupported Seal & Sign image. Only PNG and JPEG images are supported.",
+    "Unsupported Seal & Sign image. Only PNG, JPG, JPEG, and WEBP images are supported.",
   );
 };
 
@@ -471,6 +495,132 @@ const appendTextToParagraph = (paragraphXml, value) => {
  * The last occurrence is used for Name and Designation because the
  * footer can contain both Test Agency and Manufacturer fields.
  */
+// const patchLabelValue = (
+//   footerXml,
+//   {
+//     footerPath,
+//     fieldName,
+//     labels,
+//     value,
+//     nextParagraphWhenEmpty = false,
+//     matchOccurrence = "first",
+//   },
+// ) => {
+//   if (!value) {
+//     console.log(
+//       `[Seal & Sign] ${footerPath}: ${fieldName} is empty. Skipping.`,
+//     );
+
+//     return footerXml;
+//   }
+
+//   const paragraphs = getParagraphs(footerXml);
+//   const normalizedLabels = labels.map(normalizeLabel);
+
+//   console.log(`[Seal & Sign][DEBUG] Searching ${fieldName}:`, {
+//     labels: normalizedLabels,
+//     value,
+//     matchOccurrence,
+//     paragraphs: paragraphs.map((item, index) => ({
+//       index,
+//       text: getParagraphText(item[0]),
+//       normalized: normalizeLabel(getParagraphText(item[0])),
+//     })),
+//   });
+
+//   const matchingIndexes = [];
+
+//   for (let index = 0; index < paragraphs.length; index++) {
+//     const paragraphText = getParagraphText(paragraphs[index][0]);
+//     const normalizedParagraph = normalizeLabel(paragraphText);
+
+//     if (normalizedLabels.some((label) => normalizedParagraph.includes(label))) {
+//       matchingIndexes.push(index);
+//     }
+//   }
+
+//   if (!matchingIndexes.length) {
+//     console.warn(
+//       `[Seal & Sign] ${footerPath}: Could not find label for ${fieldName}.`,
+//       {
+//         searchedLabels: labels,
+//         paragraphsFound: paragraphs.length,
+//         paragraphTexts: paragraphs.map((item) => getParagraphText(item[0])),
+//       },
+//     );
+
+//     return footerXml;
+//   }
+
+//   const targetIndex =
+//     matchOccurrence === "last"
+//       ? matchingIndexes[matchingIndexes.length - 1]
+//       : matchingIndexes[0];
+
+//   const labelParagraph = paragraphs[targetIndex][0];
+//   const labelText = getParagraphText(labelParagraph);
+//   const normalizedValue = normalizeText(value);
+
+//   console.log(`[Seal & Sign][DEBUG] Selected label for ${fieldName}:`, {
+//     targetIndex,
+//     matchingIndexes,
+//     labelText,
+//     value,
+//   });
+
+//   if (normalizeText(labelText).includes(normalizedValue)) {
+//     console.log(
+//       `[Seal & Sign] ${footerPath}: ${fieldName} already appears populated.`,
+//     );
+
+//     return footerXml;
+//   }
+
+//   let destination = labelParagraph;
+//   let destinationIndex = targetIndex;
+
+//   if (nextParagraphWhenEmpty && paragraphs[targetIndex + 1]) {
+//     const nextParagraph = paragraphs[targetIndex + 1][0];
+
+//     if (!getParagraphText(nextParagraph)) {
+//       destination = nextParagraph;
+//       destinationIndex = targetIndex + 1;
+//     }
+//   }
+
+//   const textToInsert = destination === labelParagraph ? ` ${value}` : value;
+
+//   const updatedParagraph = appendTextToParagraph(destination, textToInsert);
+
+//   console.log(`[Seal & Sign][VERIFY] ${fieldName}:`, {
+//     insertedValue: value,
+//     updatedParagraphText: getParagraphText(updatedParagraph),
+//     containsValue: getParagraphText(updatedParagraph).includes(
+//       normalizeText(value),
+//     ),
+//   });
+
+//   if (updatedParagraph === destination) {
+//     console.warn(
+//       `[Seal & Sign] ${footerPath}: Paragraph was not changed for ${fieldName}.`,
+//     );
+
+//     return footerXml;
+//   }
+
+//   const start = paragraphs[destinationIndex].index;
+
+//   console.log(
+//     `[Seal & Sign] ${footerPath}: Inserting ${fieldName} at paragraph ${destinationIndex}.`,
+//   );
+
+//   return (
+//     footerXml.slice(0, start) +
+//     updatedParagraph +
+//     footerXml.slice(start + destination.length)
+//   );
+// };
+
 const patchLabelValue = (
   footerXml,
   {
@@ -558,21 +708,50 @@ const patchLabelValue = (
   if (nextParagraphWhenEmpty && paragraphs[targetIndex + 1]) {
     const nextParagraph = paragraphs[targetIndex + 1][0];
 
-    if (!getParagraphText(nextParagraph)) {
+    if (!getParagraphText(nextParagraph).trim()) {
       destination = nextParagraph;
       destinationIndex = targetIndex + 1;
     }
   }
 
-  const textToInsert = destination === labelParagraph ? ` ${value}` : value;
+  let updatedParagraph;
 
-  const updatedParagraph = appendTextToParagraph(destination, textToInsert);
+  // Special handling only for Manufacturer and Designation.
+  if (
+    ["manufacturer", "designation"].includes(fieldName) &&
+    destination === labelParagraph
+  ) {
+    // Remove manual line breaks that force the value below its label.
+    const cleanedParagraph = destination.replace(
+      /<w:(?:br|cr|lastRenderedPageBreak)\b[^>]*\/?>/gi,
+      "",
+    );
+
+    // Preserve formatting from the existing paragraph's last run.
+    const textRun = createTextRun(` ${String(value).trim()}`, cleanedParagraph);
+
+    updatedParagraph = cleanedParagraph.replace(
+      /<\/w:p>\s*$/,
+      `${textRun}</w:p>`,
+    );
+
+    console.log(`[Seal & Sign][${fieldName.toUpperCase()}] Inline insertion:`, {
+      originalText: getParagraphText(destination),
+      updatedText: getParagraphText(updatedParagraph),
+      value,
+    });
+  } else {
+    // Existing behavior for Document Number, Date, Name, etc.
+    const textToInsert = destination === labelParagraph ? ` ${value}` : value;
+
+    updatedParagraph = appendTextToParagraph(destination, textToInsert);
+  }
 
   console.log(`[Seal & Sign][VERIFY] ${fieldName}:`, {
     insertedValue: value,
     updatedParagraphText: getParagraphText(updatedParagraph),
-    containsValue: getParagraphText(updatedParagraph).includes(
-      normalizeText(value),
+    containsValue: normalizeText(getParagraphText(updatedParagraph)).includes(
+      normalizedValue,
     ),
   });
 
@@ -596,6 +775,97 @@ const patchLabelValue = (
     footerXml.slice(start + destination.length)
   );
 };
+
+
+const enableManufacturerAndDesignationWrapping = (footerXml) => {
+  const rows = getRows(footerXml);
+
+  // Process rows from bottom to top to preserve XML indexes.
+  for (let rowIndex = rows.length - 1; rowIndex >= 0; rowIndex--) {
+    const rowXml = rows[rowIndex][0];
+    const cells = getCells(rowXml);
+
+    const hasTargetField = cells.some((cell) => {
+      const text = getCellText(cell[0]).toLowerCase();
+
+      return text.includes("manufacturer") || text.includes("designation");
+    });
+
+    if (!hasTargetField) continue;
+
+    let updatedRow = rowXml;
+    const updatedCells = getCells(updatedRow);
+
+    // Enable automatic wrapping in Manufacturer and Designation cells.
+    for (let cellIndex = updatedCells.length - 1; cellIndex >= 0; cellIndex--) {
+      const cellXml = updatedCells[cellIndex][0];
+      const cellText = getCellText(cellXml).toLowerCase();
+
+      const isTargetCell =
+        cellText.includes("manufacturer") || cellText.includes("designation");
+
+      if (!isTargetCell) continue;
+
+      let updatedCell = cellXml;
+
+      // Remove all no-wrap settings.
+      updatedCell = updatedCell.replace(
+        /<w:noWrap\b[^>]*\/?>[\s\S]*?<\/w:noWrap>/gi,
+        "",
+      );
+
+      updatedCell = updatedCell.replace(/<w:noWrap\b[^>]*\/>/gi, "");
+
+      // Remove fit-to-cell formatting.
+      updatedCell = updatedCell.replace(
+        /<w:tcFitText\b[^>]*\/?>[\s\S]*?<\/w:tcFitText>/gi,
+        "",
+      );
+
+      updatedCell = updatedCell.replace(/<w:tcFitText\b[^>]*\/>/gi, "");
+
+      // Remove run-level text fitting.
+      updatedCell = updatedCell.replace(
+        /<w:fitText\b[^>]*\/?>[\s\S]*?<\/w:fitText>/gi,
+        "",
+      );
+
+      updatedCell = updatedCell.replace(/<w:fitText\b[^>]*\/>/gi, "");
+
+      // Update cell in row.
+      updatedRow =
+        updatedRow.slice(0, updatedCells[cellIndex].index) +
+        updatedCell +
+        updatedRow.slice(updatedCells[cellIndex].index + cellXml.length);
+    }
+
+    // Allow rows to expand when text moves to another line.
+    updatedRow = updatedRow.replace(
+      /<w:trHeight\b([^>]*?)(\/?)>/gi,
+      (match, attributes, selfClosing) => {
+        if (/w:hRule\s*=\s*["']exact["']/i.test(attributes)) {
+          return `<w:trHeight${attributes.replace(
+            /w:hRule\s*=\s*["']exact["']/i,
+            'w:hRule="atLeast"',
+          )}${selfClosing}>`;
+        }
+
+        return match;
+      },
+    );
+
+    // Save updated row.
+    if (updatedRow !== rowXml) {
+      footerXml =
+        footerXml.slice(0, rows[rowIndex].index) +
+        updatedRow +
+        footerXml.slice(rows[rowIndex].index + rowXml.length);
+    }
+  }
+
+  return footerXml;
+};
+
 
 /* -------------------------------------------------------------------------- */
 /* IMAGE NAMESPACE FIX                                                        */
@@ -791,6 +1061,187 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
 /* PATCH ONE FOOTER                                                           */
 /* -------------------------------------------------------------------------- */
 
+// const patchOneFooter = async ({
+//   zip,
+//   footerPath,
+//   sealSign,
+//   imagePath,
+//   currentDate,
+// }) => {
+//   console.log(`\n[Seal & Sign] Processing footer: ${footerPath}`);
+
+//   const footerFile = zip.file(footerPath);
+
+//   if (!footerFile) {
+//     return {
+//       footerPath,
+//       updated: false,
+//       reason: "Footer file not found",
+//     };
+//   }
+
+//   const originalFooterXml = await footerFile.async("string");
+//   let footerXml = originalFooterXml;
+
+//   console.log(`[Seal & Sign] ${footerPath}: XML loaded.`, {
+//     xmlLength: footerXml.length,
+//     paragraphCount: getParagraphs(footerXml).length,
+//     rowCount: getRows(footerXml).length,
+//   });
+
+//   const documentNumber = getSealSignValue(sealSign, "documentNumber");
+//   const manufacturer = getSealSignValue(sealSign, "manufacturer");
+
+//   const name = getSealSignValue(sealSign, "name");
+//   const designation = getSealSignValue(sealSign, "designation");
+
+//   const rows = getRows(footerXml);
+
+//   const footerText = normalizeText(footerXml.replace(/<[^>]+>/g, " "));
+
+//   const hasManufacturer = footerText.includes("manufacturer");
+
+//   const hasSealSignLabels =
+//     footerText.includes("document no") ||
+//     footerText.includes("document number") ||
+//     footerText.includes("name") ||
+//     footerText.includes("designation");
+//   footerText.includes("manufacturer");
+
+//   if (!hasManufacturer && !hasSealSignLabels) {
+//     console.log(
+//       `[Seal & Sign] ${footerPath}: No Seal & Sign section. Skipping without modification.`,
+//     );
+
+//     return {
+//       footerPath,
+//       updated: false,
+//       reason: "No Seal & Sign section",
+//     };
+//   }
+
+//   console.log(`[Seal & Sign] ${footerPath}: Field availability:`, {
+//     documentNumber: Boolean(documentNumber),
+//     manufacturer: Boolean(manufacturer),
+//     name: Boolean(name),
+//     designation: Boolean(designation),
+//     currentDate: Boolean(currentDate),
+//     hasImage: Boolean(imagePath),
+//     hasManufacturer,
+//   });
+
+//   /* -------------------------- DOCUMENT NUMBER -------------------------- */
+
+//   footerXml = patchLabelValue(footerXml, {
+//     footerPath,
+//     fieldName: "documentNumber",
+//     labels: ["document no.", "document no", "document number"],
+//     value: documentNumber,
+//     nextParagraphWhenEmpty: true,
+//     matchOccurrence: "first",
+//   });
+
+//   /* -------------------------------- DATE -------------------------------- */
+
+//   footerXml = patchLabelValue(footerXml, {
+//     footerPath,
+//     fieldName: "date",
+//     labels: ["date:"],
+//     value: currentDate,
+//     matchOccurrence: "first",
+//   });
+//   /* ----------------------------- MANUFACTURER -------------------------- */
+
+//   footerXml = patchLabelValue(footerXml, {
+//     footerPath,
+//     fieldName: "manufacturer",
+//     labels: ["manufacturer"],
+//     value: manufacturer,
+//     matchOccurrence: "first",
+//   });
+
+//   /* ------------------------------- NAME -------------------------------- */
+
+//   // The last Name label is the Manufacturer field in the footer layout
+//   // that contains both Test Agency and Manufacturer sections.
+//   footerXml = patchLabelValue(footerXml, {
+//     footerPath,
+//     fieldName: "name",
+//     labels: ["name:"],
+//     value: name,
+//     matchOccurrence: "first",
+//   });
+
+//   /* ---------------------------- DESIGNATION ---------------------------- */
+
+//   // Likewise, use the last Designation label for Manufacturer.
+//   footerXml = patchLabelValue(footerXml, {
+//     footerPath,
+//     fieldName: "designation",
+//     labels: ["designation:"],
+//     value: designation,
+//     matchOccurrence: "first",
+//   });
+
+//   /* ---------------------------- SIGNATURE IMAGE ------------------------ */
+
+//   const hasManufacturerCell = rows.some((row) =>
+//     getCells(row[0]).some((cell) =>
+//       getCellText(cell[0]).includes("manufacturer"),
+//     ),
+//   );
+
+//   if (imagePath && hasManufacturerCell) {
+//     const relationshipId = await addImageRelationship({
+//       zip,
+//       footerPath,
+//       imagePath,
+//     });
+
+//     footerXml = ensureDrawingNamespaces(footerXml);
+
+//     footerXml = insertSignatureImage(footerXml, relationshipId, footerPath);
+//   } else {
+//     console.log(
+//       `[Seal & Sign] ${footerPath}: Signature image insertion skipped.`,
+//       {
+//         hasImagePath: Boolean(imagePath),
+//         hasManufacturerCell,
+//       },
+//     );
+//   }
+
+//   /* ---------------------------- XML VALIDATION ------------------------- */
+
+//   const validation = SyntaxValidator.validate(footerXml);
+
+//   if (validation !== true) {
+//     console.error(`[Seal & Sign] INVALID XML: ${footerPath}`, validation);
+
+//     throw new Error(
+//       `Invalid footer XML in ${footerPath}: ${JSON.stringify(validation)}`,
+//     );
+//   }
+
+//   console.log(`[Seal & Sign] XML validation passed: ${footerPath}`);
+
+//   const changed = footerXml !== originalFooterXml;
+
+//   if (changed) {
+//     zip.file(footerPath, footerXml);
+
+//     console.log(`[Seal & Sign] ${footerPath}: Footer XML saved.`);
+//   } else {
+//     console.log(`[Seal & Sign] ${footerPath}: No XML changes were necessary.`);
+//   }
+
+//   return {
+//     footerPath,
+//     updated: changed,
+//     reason: changed ? undefined : "No changes required",
+//   };
+// };;;
+
 const patchOneFooter = async ({
   zip,
   footerPath,
@@ -803,6 +1254,8 @@ const patchOneFooter = async ({
   const footerFile = zip.file(footerPath);
 
   if (!footerFile) {
+    console.error(`[Seal & Sign] Footer file not found: ${footerPath}`);
+
     return {
       footerPath,
       updated: false,
@@ -819,24 +1272,98 @@ const patchOneFooter = async ({
     rowCount: getRows(footerXml).length,
   });
 
+  // Extract field values
   const documentNumber = getSealSignValue(sealSign, "documentNumber");
-
+  const manufacturer = getSealSignValue(sealSign, "manufacturer");
   const name = getSealSignValue(sealSign, "name");
   const designation = getSealSignValue(sealSign, "designation");
 
-  const rows = getRows(footerXml);
+  // Extract paragraph text without breaking words across Word XML runs.
+  const paragraphs = getParagraphs(footerXml);
 
-  const footerText = normalizeText(footerXml.replace(/<[^>]+>/g, " "));
+  const paragraphTexts = paragraphs.map((paragraph, index) => {
+    const rawXml = paragraph[0];
+    const extractedText = getParagraphText(rawXml);
 
-  const hasManufacturer = footerText.includes("manufacturer");
+    return {
+      index,
+      rawXml,
+      extractedText,
+      normalizedText: normalizeLabel(extractedText),
+    };
+  });
+
+  // Join extracted paragraph text for reliable label detection.
+  const footerText = paragraphTexts
+    .map((paragraph) => paragraph.extractedText)
+    .join(" ");
+
+  const normalizedFooterText = normalizeLabel(footerText);
+
+  const hasManufacturer = paragraphTexts.some((paragraph) =>
+    paragraph.normalizedText.includes("manufacturer"),
+  );
 
   const hasSealSignLabels =
-    footerText.includes("document no") ||
-    footerText.includes("document number") ||
-    footerText.includes("name") ||
-    footerText.includes("designation");
+    normalizedFooterText.includes("document no") ||
+    normalizedFooterText.includes("document number") ||
+    normalizedFooterText.includes("name") ||
+    normalizedFooterText.includes("designation") ||
+    hasManufacturer;
 
-  if (!hasManufacturer && !hasSealSignLabels) {
+  console.log(`[Seal & Sign] ${footerPath}: Footer label detection:`, {
+    hasManufacturer,
+    hasSealSignLabels,
+    normalizedFooterText,
+  });
+
+  // Manufacturer diagnostics
+  console.log("\n========== MANUFACTURER DEBUG START ==========");
+
+  console.log("[MANUFACTURER] Input details:", {
+    rawValue: sealSign?.manufacturer,
+    extractedValue: manufacturer,
+    valueType: typeof manufacturer,
+    isEmpty: !manufacturer,
+    sealSignExists: Boolean(sealSign),
+  });
+
+  console.log("[MANUFACTURER] Footer paragraphs:");
+
+  paragraphTexts.forEach((paragraph) => {
+    console.log(`[MANUFACTURER] Paragraph ${paragraph.index}:`, {
+      rawXml: paragraph.rawXml,
+      extractedText: paragraph.extractedText,
+      normalizedText: paragraph.normalizedText,
+    });
+  });
+
+  const manufacturerMatches = paragraphTexts.filter((paragraph) =>
+    paragraph.normalizedText.includes("manufacturer"),
+  );
+
+  console.log("[MANUFACTURER] Matching paragraph count:", {
+    count: manufacturerMatches.length,
+    matches: manufacturerMatches.map((paragraph) => ({
+      index: paragraph.index,
+      text: paragraph.extractedText,
+      rawXml: paragraph.rawXml,
+    })),
+  });
+
+  if (!manufacturer) {
+    console.error(
+      "[MANUFACTURER] FAILED: Manufacturer value is empty or missing.",
+    );
+  } else if (!hasManufacturer) {
+    console.error(
+      "[MANUFACTURER] FAILED: Manufacturer label was not found in footer XML.",
+    );
+  }
+
+  console.log("========== MANUFACTURER DEBUG END ==========\n");
+
+  if (!hasSealSignLabels) {
     console.log(
       `[Seal & Sign] ${footerPath}: No Seal & Sign section. Skipping without modification.`,
     );
@@ -850,6 +1377,7 @@ const patchOneFooter = async ({
 
   console.log(`[Seal & Sign] ${footerPath}: Field availability:`, {
     documentNumber: Boolean(documentNumber),
+    manufacturer: Boolean(manufacturer),
     name: Boolean(name),
     designation: Boolean(designation),
     currentDate: Boolean(currentDate),
@@ -878,10 +1406,61 @@ const patchOneFooter = async ({
     matchOccurrence: "first",
   });
 
+  /* ----------------------------- MANUFACTURER -------------------------- */
+
+  console.log("[MANUFACTURER] Starting insertion:", {
+    manufacturer,
+    hasManufacturer,
+    matchingParagraphs: manufacturerMatches.length,
+  });
+
+  if (manufacturer && hasManufacturer) {
+    const beforeManufacturer = footerXml;
+
+    footerXml = patchLabelValue(footerXml, {
+      footerPath,
+      fieldName: "manufacturer",
+      labels: ["manufacturer"],
+      value: manufacturer,
+      matchOccurrence: "first",
+    });
+
+    const manufacturerInserted = footerXml !== beforeManufacturer;
+    const escapedManufacturer = escapeXml(manufacturer);
+    const manufacturerPresent = footerXml.includes(escapedManufacturer);
+
+    console.log("[MANUFACTURER] Insertion result:", {
+      changed: manufacturerInserted,
+      manufacturer,
+      manufacturerPresentInXml: manufacturerPresent,
+      escapedManufacturer,
+    });
+
+    if (!manufacturerInserted) {
+      console.error(
+        "[MANUFACTURER] FAILED: patchLabelValue did not modify footer XML.",
+      );
+    } else if (!manufacturerPresent) {
+      console.error(
+        "[MANUFACTURER] WARNING: XML changed, but manufacturer value was not found in the resulting XML.",
+      );
+    } else {
+      console.log(
+        "[MANUFACTURER] SUCCESS: Manufacturer value found in footer XML.",
+      );
+    }
+  } else {
+    console.error("[MANUFACTURER] INSERTION SKIPPED:", {
+      reason: !manufacturer
+        ? "Manufacturer value is empty"
+        : "Manufacturer label not found",
+      manufacturer,
+      hasManufacturer,
+    });
+  }
+
   /* ------------------------------- NAME -------------------------------- */
 
-  // The last Name label is the Manufacturer field in the footer layout
-  // that contains both Test Agency and Manufacturer sections.
   footerXml = patchLabelValue(footerXml, {
     footerPath,
     fieldName: "name",
@@ -892,7 +1471,6 @@ const patchOneFooter = async ({
 
   /* ---------------------------- DESIGNATION ---------------------------- */
 
-  // Likewise, use the last Designation label for Manufacturer.
   footerXml = patchLabelValue(footerXml, {
     footerPath,
     fieldName: "designation",
@@ -903,13 +1481,18 @@ const patchOneFooter = async ({
 
   /* ---------------------------- SIGNATURE IMAGE ------------------------ */
 
-  const hasManufacturerCell = rows.some((row) =>
+  const hasManufacturerCell = getRows(footerXml).some((row) =>
     getCells(row[0]).some((cell) =>
-      getCellText(cell[0]).includes("manufacturer"),
+      getCellText(cell[0]).toLowerCase().includes("manufacturer"),
     ),
   );
 
   if (imagePath && hasManufacturerCell) {
+    console.log("[Seal & Sign] Inserting signature image:", {
+      imagePath,
+      hasManufacturerCell,
+    });
+
     const relationshipId = await addImageRelationship({
       zip,
       footerPath,
@@ -929,6 +1512,14 @@ const patchOneFooter = async ({
     );
   }
 
+  /* -------- MANUFACTURER AND DESIGNATION TEXT WRAPPING -------- */
+
+  footerXml = enableManufacturerAndDesignationWrapping(footerXml);
+
+  console.log(
+    `[Seal & Sign] Manufacturer and Designation wrapping enabled: ${footerPath}`,
+  );
+
   /* ---------------------------- XML VALIDATION ------------------------- */
 
   const validation = SyntaxValidator.validate(footerXml);
@@ -943,6 +1534,8 @@ const patchOneFooter = async ({
 
   console.log(`[Seal & Sign] XML validation passed: ${footerPath}`);
 
+  /* ---------------------------- SAVE FOOTER ---------------------------- */
+
   const changed = footerXml !== originalFooterXml;
 
   if (changed) {
@@ -950,7 +1543,7 @@ const patchOneFooter = async ({
 
     console.log(`[Seal & Sign] ${footerPath}: Footer XML saved.`);
   } else {
-    console.log(`[Seal & Sign] ${footerPath}: No XML changes were necessary.`);
+    console.warn(`[Seal & Sign] ${footerPath}: No XML changes were necessary.`);
   }
 
   return {
@@ -990,6 +1583,7 @@ export const patchSealSignFooters = async ({
         )
       : [],
     hasDocumentNumber: Boolean(getSealSignValue(sealSign, "documentNumber")),
+    hasManufacturer: Boolean(getSealSignValue(sealSign, "manufacturer")),
     hasName: Boolean(getSealSignValue(sealSign, "name")),
     hasDesignation: Boolean(getSealSignValue(sealSign, "designation")),
     hasSignatureImage: Boolean(sealSignImageBuffer),
