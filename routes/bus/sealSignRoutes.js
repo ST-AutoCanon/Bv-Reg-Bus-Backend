@@ -18,6 +18,14 @@ router
   )
   .get(authenticateTokenMiddleWare, sealSignController.getSealSignsController);
 
+  // Delete only the image; preserve the record and text fields
+router.delete(
+  "/:id/image",
+  authenticateTokenMiddleWare,
+  sealSignController.deleteSealSignImageController,
+);
+
+
 // Fetch, update, and delete a specific Seal & Sign record
 router
   .route("/:id")

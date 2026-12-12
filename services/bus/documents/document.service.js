@@ -14,6 +14,7 @@ import {renderTable22BDocx} from "./table22B.service.js";
 import {renderTable22CDocx} from "./table22C.service.js";
 import {renderTable22DDocx} from "./table22D.service.js";
 
+
 import { patchSealSignFooters } from "./sealSignFooter.service.js";
 
 /* -------------------------------------------------------------------------- */
@@ -34,6 +35,7 @@ const documentRenderers = new Map([
   ["T22B",renderTable22BDocx],
   ["T22C",renderTable22CDocx],
   ["T22D",renderTable22DDocx],
+
 ]);
 
 /* -------------------------------------------------------------------------- */
@@ -98,6 +100,7 @@ export const generateDocument = async ({
       : [],
 
     hasDocumentNumber: Boolean(sealSign?.documentNumber),
+    hasManufacturer: Boolean(sealSign?.manufacturer),
     hasName: Boolean(sealSign?.name),
     hasDesignation: Boolean(sealSign?.designation),
     hasSealSignImageBuffer: Boolean(sealSignImageBuffer),
