@@ -191,8 +191,13 @@ const buildTableData = (values, modelKey) => {
 |--------------------------------------------------------------------------
 */
 
+
 const calculateTableCompletion = (values, modelKey) => {
-  const tableFields = getTableFields(modelKey);
+  // Exclude heading-only fields from completion calculation.
+  const tableFields = getTableFields(modelKey).filter(
+    ({ field }) =>
+      String(field.type ?? "").toLowerCase() !== "heading",
+  );
 
   if (tableFields.length === 0) {
     return 0;
@@ -207,7 +212,8 @@ const calculateTableCompletion = (values, modelKey) => {
 
     const hasVariantValue = Object.entries(sourceValues).some(
       ([key, value]) =>
-        key.startsWith(`${field.name}_`) && !isEmptyValue(value),
+        key.startsWith(`${field.name}_`) &&
+        !isEmptyValue(value),
     );
 
     if (!isEmptyValue(normalValue) || hasVariantValue) {
@@ -215,8 +221,11 @@ const calculateTableCompletion = (values, modelKey) => {
     }
   }
 
-  return Math.round((filledFields / tableFields.length) * 100);
+  return Math.round(
+    (filledFields / tableFields.length) * 100,
+  );
 };
+
 
 const getTableStatus = (percentage) => {
   if (percentage === 0) return "not_started";
