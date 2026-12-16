@@ -7,7 +7,7 @@
     "clauseNumber": "A1.1,1,1,1.1",
     "type": "textarea",
     "placeholder": "Enter manufacturer name and address",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 1,
     "options": [],
@@ -22,8 +22,8 @@
       "T22P2-02"
     ],
     "infoImages": [
-  "images/bus/Businfoimg.png"
-],
+      "images/bus/Businfoimg.png"
+    ],
     "isActive": true
   },
   {
@@ -34,8 +34,8 @@
     "clauseNumber": "A1.2,1.2",
     "type": "text",
     "placeholder": "Enter Telephone No",
-     "prefix": "+91",
-    "isRequired":false,
+    "prefix": "+91",
+    "isRequired": false,
     "displayOrder": 2,
     "options": [],
     "validation": {
@@ -148,64 +148,74 @@
     "id": "base-fuel-type",
     "subCategoryId": "md-1",
     "name": "baseFuelType",
-    "label": "Base fuel type",
+    "label": "Type of Fuel",
     "clauseNumber": "A1.5.1",
     "type": "select",
-    "placeholder": "Select base fuel type",
+    "placeholder": "Select type of fuel",
     "isRequired": false,
     "displayOrder": 7,
-    "options": [
-      {
-        "label": "Petrol",
-        "value": "petrol",
-        "displayOrder": 1
-      },
-      {
-        "label": "Diesel",
-        "value": "diesel",
-        "displayOrder": 2
-      },
-      {
-        "label": "Ethanol",
-        "value": "ethanol",
-        "displayOrder": 3
-      },
-      {
-        "label": "Biodiesel",
-        "value": "biodiesel",
-        "displayOrder": 4
-      },
-      {
-        "label": "CNG",
-        "value": "cng",
-        "displayOrder": 5
-      },
-      {
-        "label": "LNG",
-        "value": "lng",
-        "displayOrder": 6
-      },
-      {
-        "label": "LPG",
-        "value": "lpg",
-        "displayOrder": 7
-      },
-      {
-        "label": "Electric",
-        "value": "electric",
-        "displayOrder": 8
-      },
-      {
-        "label": "Hydrogen",
-        "value": "hydrogen",
-        "displayOrder": 9
-      },
-      {
-        "label": "Other",
-        "value": "other",
-        "displayOrder": 10
-      }
-    ],
+   "options": [
+  {
+    "label": "Petrol",
+    "value": "petrol",
+    "displayOrder": 1,
+    "isActive": false
+  },
+  {
+    "label": "Diesel",
+    "value": "diesel",
+    "displayOrder": 2,
+    "isActive": true
+  },
+  {
+    "label": "Ethanol",
+    "value": "ethanol",
+    "displayOrder": 3,
+    "isActive": true
+  },
+  {
+    "label": "Biodiesel",
+    "value": "biodiesel",
+    "displayOrder": 4,
+    "isActive": true
+  },
+  {
+    "label": "CNG",
+    "value": "cng",
+    "displayOrder": 5,
+    "isActive": false
+  },
+  {
+    "label": "LNG",
+    "value": "lng",
+    "displayOrder": 6,
+    "isActive": false
+  },
+  {
+    "label": "LPG",
+    "value": "lpg",
+    "displayOrder": 7,
+    "isActive": false
+  },
+  {
+    "label": "Electric",
+    "value": "electric",
+    "displayOrder": 8,
+    "isActive": false
+  },
+  {
+    "label": "Hydrogen",
+    "value": "hydrogen",
+    "displayOrder": 9,
+    "isActive": false
+  },
+  {
+    "label": "Other",
+    "value": "other",
+    "displayOrder": 10,
+    "isActive": true
+  }
+],
     "validation": {},
     "tables": [
       "T2-7"
@@ -218,8 +228,7 @@
     "name": "plantsOfManufacture",
     "label": "Plants of manufacture",
     "clauseNumber": "A1.6",
-    "type": "textarea",
-    "placeholder": "Enter plant details",
+    "type": "heading",
     "isRequired": false,
     "displayOrder": 1,
     "options": [],
@@ -271,7 +280,7 @@
     "clauseNumber": "A1.7",
     "type": "heading",
     "placeholder": "Enter importer name and address",
-    "isRequired":false,
+    "isRequired": false,
     "displayOrder": 4,
     "options": [],
     "validation": {},
@@ -288,9 +297,9 @@
     "clauseNumber": "A1.7.1",
     "type": "text",
     "placeholder": "Enter telephone number",
-     "prefix": "+91",
+    "prefix": "+91",
     "suggestionFrom": "telephoneno",
-    "isRequired":false,
+    "isRequired": false,
     "displayOrder": 5,
     "options": [],
     "validation": {
@@ -472,24 +481,27 @@
     "label": "Usage",
     "clauseNumber": "A2.1.1",
     "type": "select",
-    "placeholder": "Select vehicle usage",
+    "placeholder": "Select usage",
     "isRequired": false,
     "displayOrder": 3,
     "options": [
       {
         "label": "Goods",
         "value": "goods",
-        "displayOrder": 1
+        "displayOrder": 1,
+        "isActive": false
       },
       {
         "label": "Passenger",
         "value": "passenger",
-        "displayOrder": 2
+        "displayOrder": 2,
+        "isActive": true
       },
       {
         "label": "Others",
         "value": "others",
-        "displayOrder": 3
+        "displayOrder": 3,
+        "isActive": false
       }
     ],
     "validation": {},
@@ -814,7 +826,6 @@
     ],
     "isActive": true
   },
-
   {
     "id": "regenerative-braking",
     "subCategoryId": "vbd-1",
@@ -827,7 +838,9 @@
     "isRequired": false,
     "displayOrder": 18,
     "validation": {},
-    "tables": ["T2-32"],
+    "tables": [
+      "T2-32"
+    ],
     "isActive": true
   },
   {
@@ -842,7 +855,9 @@
     "isRequired": false,
     "displayOrder": 19,
     "validation": {},
-    "tables": ["T2-33"],
+    "tables": [
+      "T2-33"
+    ],
     "isActive": true
   },
   {
@@ -857,7 +872,9 @@
     "isRequired": false,
     "displayOrder": 20,
     "validation": {},
-    "tables": ["T2-34"],
+    "tables": [
+      "T2-34"
+    ],
     "isActive": true
   },
   {
@@ -872,7 +889,9 @@
     "isRequired": false,
     "displayOrder": 21,
     "validation": {},
-    "tables": ["T2-35"],
+    "tables": [
+      "T2-35"
+    ],
     "isActive": true
   },
   {
@@ -888,10 +907,11 @@
     "displayOrder": 22,
     "options": [],
     "validation": {},
-    "tables": ["T2-36"],
+    "tables": [
+      "T2-36"
+    ],
     "isActive": true
   },
-
   {
     "id": "vehicle-class",
     "subCategoryId": "vbd-1",
@@ -955,7 +975,7 @@
     "clauseNumber": "B1.1,15.3",
     "type": "number",
     "placeholder": "Enter overall length in mm",
-    "suffix":"mm",
+    "suffix": "mm",
     "isRequired": false,
     "displayOrder": 25,
     "options": [],
@@ -976,7 +996,7 @@
     "clauseNumber": "B1.1.1",
     "type": "number",
     "placeholder": "Enter total length in mm",
-    "suffix":"mm",
+    "suffix": "mm",
     "isRequired": false,
     "displayOrder": 26,
     "options": [],
@@ -996,7 +1016,7 @@
     "clauseNumber": "B1.2,15.2",
     "type": "number",
     "placeholder": "Enter overall width in mm",
-    "suffix":"mm",
+    "suffix": "mm",
     "isRequired": false,
     "displayOrder": 27,
     "options": [],
@@ -1378,7 +1398,6 @@
     ],
     "isActive": true
   },
-
   {
     "id": "vehicle-kerb-weight",
     "subCategoryId": "wd-1",
@@ -1407,7 +1426,7 @@
     "clauseNumber": "B2.1.1,16.3.1",
     "type": "number",
     "placeholder": "Enter front axle 1 weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 3,
     "options": [],
@@ -1449,7 +1468,7 @@
     "clauseNumber": "B2.1.3,16.3.2",
     "type": "number",
     "placeholder": "Enter rear axle weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 5,
     "options": [],
@@ -1508,9 +1527,9 @@
     "name": "grossVehicleWeight",
     "label": "Gross Vehicle Weight",
     "clauseNumber": "B2.2,16.1",
-    "type": "number",
+    "type": "heading",
     "placeholder": "Enter gross vehicle weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 8,
     "options": [],
@@ -1551,7 +1570,7 @@
     "clauseNumber": "B2.2.2,16.1.1",
     "type": "number",
     "placeholder": "Enter maximum permissible front axle weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 10,
     "options": [],
@@ -1573,7 +1592,7 @@
     "clauseNumber": "B2.2.3,16.1.1",
     "type": "number",
     "placeholder": "Enter maximum permissible rear axle weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 11,
     "options": [],
@@ -1595,7 +1614,7 @@
     "clauseNumber": "B2.2.4,16.1.3",
     "type": "number",
     "placeholder": "Enter maximum permissible other axle weight in kg",
-    "suffix":"kg",
+    "suffix": "kg",
     "isRequired": false,
     "displayOrder": 12,
     "options": [],
@@ -1617,7 +1636,7 @@
     "clauseNumber": "B3.1",
     "type": "text",
     "placeholder": "Enter make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 1,
     "options": [],
@@ -1649,32 +1668,34 @@
     "isActive": true
   },
   {
-  "id": "ais-142-compliance",
-  "subCategoryId": "tyre",
-  "name": "ais142Compliance",
-  "label": "Tyres - Rolling Sound Emissions, Adhesion on Wet Surfaces, Rolling Resistance as per AIS:142 Compliance (Yes / No)",
-  "shortLabel": "AIS:142 Compliance",
-  "clauseNumber": "B3.1.2",
-  "type": "select",
-  "placeholder": "Select Yes / No",
-  "isRequired": false,
-  "displayOrder": 3,
-  "options": [
-    {
-      "label": "Yes",
-      "value": "Yes",
-      "displayOrder": 1
-    },
-    {
-      "label": "No",
-      "value": "No",
-      "displayOrder": 2
-    }
-  ],
-  "validation": {},
-  "tables": ["T3-50"],
-  "isActive": true
-},
+    "id": "ais-142-compliance",
+    "subCategoryId": "tyre",
+    "name": "ais142Compliance",
+    "label": "Tyres - Rolling Sound Emissions, Adhesion on Wet Surfaces, Rolling Resistance as per AIS:142 Compliance (Yes / No)",
+    "shortLabel": "AIS:142 Compliance",
+    "clauseNumber": "B3.1.2",
+    "type": "select",
+    "placeholder": "Select Yes / No",
+    "isRequired": false,
+    "displayOrder": 3,
+    "options": [
+      {
+        "label": "Yes",
+        "value": "Yes",
+        "displayOrder": 1
+      },
+      {
+        "label": "No",
+        "value": "No",
+        "displayOrder": 2
+      }
+    ],
+    "validation": {},
+    "tables": [
+      "T3-50"
+    ],
+    "isActive": true
+  },
   {
     "id": "tyre-rolling-resistance",
     "subCategoryId": "tyre",
@@ -1692,7 +1713,6 @@
     ],
     "isActive": true
   },
-  
   {
     "id": "tyre-class-heading",
     "subCategoryId": "tyre",
@@ -1736,7 +1756,9 @@
       }
     ],
     "validation": {},
-    "tables": ["T3-52"],
+    "tables": [
+      "T3-52"
+    ],
     "isActive": true
   },
   {
@@ -1767,45 +1789,49 @@
       }
     ],
     "validation": {},
-    "tables": ["T3-53"],
+    "tables": [
+      "T3-53"
+    ],
     "isActive": true
   },
   {
-  "id": "tyre-category-of-use",
-  "subCategoryId": "tyre",
-  "name": "tyreCategoryOfUse",
-  "label": "Category of Use (Normal / Special / Snow / Severe Snow)",
-  "clauseNumber": "B3.1.5",
-  "type": "select",
-  "placeholder": "Select category of use",
-  "isRequired": false,
-  "displayOrder": 6,
-  "options": [
-    {
-      "label": "Normal",
-      "value": "Normal",
-      "displayOrder": 1
-    },
-    {
-      "label": "Special",
-      "value": "Special",
-      "displayOrder": 2
-    },
-    {
-      "label": "Snow",
-      "value": "Snow",
-      "displayOrder": 3
-    },
-    {
-      "label": "Severe Snow",
-      "value": "Severe Snow",
-      "displayOrder": 4
-    }
-  ],
-  "validation": {},
-  "tables": ["T3-54"],
-  "isActive": true
-},
+    "id": "tyre-category-of-use",
+    "subCategoryId": "tyre",
+    "name": "tyreCategoryOfUse",
+    "label": "Category of Use (Normal / Special / Snow / Severe Snow)",
+    "clauseNumber": "B3.1.5",
+    "type": "select",
+    "placeholder": "Select category of use",
+    "isRequired": false,
+    "displayOrder": 6,
+    "options": [
+      {
+        "label": "Normal",
+        "value": "Normal",
+        "displayOrder": 1
+      },
+      {
+        "label": "Special",
+        "value": "Special",
+        "displayOrder": 2
+      },
+      {
+        "label": "Snow",
+        "value": "Snow",
+        "displayOrder": 3
+      },
+      {
+        "label": "Severe Snow",
+        "value": "Severe Snow",
+        "displayOrder": 4
+      }
+    ],
+    "validation": {},
+    "tables": [
+      "T3-54"
+    ],
+    "isActive": true
+  },
   {
     "id": "tyre-tread-pattern-drawing",
     "subCategoryId": "tyre",
@@ -1947,21 +1973,22 @@
     "isActive": true
   },
   {
-  "id": "tyre-type-specifications",
-  "subCategoryId": "tyre",
-  "name": "tyreTypeSpecifications",
-  "label": "Tyre Type (Radial / Cross Ply, Tube / Tubeless, Normal / Reinforced, Size Designation, Ply Rating, Speed Rating, Load Rating / Load Index)",
-  "shortLabel": "Tyre Type Specifications",
-  "clauseNumber": "B3.3",
-  "type": "textarea",
-  "placeholder": "Enter tyre specifications",
-  "isRequired": false,
-  "displayOrder": 15,
-  "options": [],
-  "validation": {},
-  "tables": ["T3-63"],
-  "isActive": true
-},
+    "id": "tyre-type-specifications",
+    "subCategoryId": "tyre",
+    "name": "tyreTypeSpecifications",
+    "label": "Tyre Type (Radial / Cross Ply, Tube / Tubeless, Normal / Reinforced, Size Designation, Ply Rating, Speed Rating, Load Rating / Load Index)",
+    "shortLabel": "Tyre Type Specifications",
+    "clauseNumber": "B3.3",
+    "type": "heading",
+    "isRequired": false,
+    "displayOrder": 15,
+    "options": [],
+    "validation": {},
+    "tables": [
+      "T3-63"
+    ],
+    "isActive": true
+  },
   {
     "id": "tyre-spec-front-wheel",
     "subCategoryId": "tyre",
@@ -2219,7 +2246,6 @@
     ],
     "isActive": true
   },
- 
   {
     "id": "wheel-rim-details",
     "subCategoryId": "wheel-rim",
@@ -2232,7 +2258,9 @@
     "displayOrder": 1,
     "options": [],
     "validation": {},
-    "tables": ["T3-445"],
+    "tables": [
+      "T3-445"
+    ],
     "isActive": true
   },
   {
@@ -2247,10 +2275,11 @@
     "displayOrder": 2,
     "options": [],
     "validation": {},
-    "tables": ["T3-446"],
+    "tables": [
+      "T3-446"
+    ],
     "isActive": true
   },
-
   {
     "id": "wheel-rim-front-make",
     "subCategoryId": "wheel-rim",
@@ -2259,7 +2288,7 @@
     "clauseNumber": "B 30.1.1",
     "type": "text",
     "placeholder": "Enter front wheel rim make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 3,
     "options": [],
@@ -2278,7 +2307,7 @@
     "clauseNumber": "B 30.1.1.1",
     "type": "text",
     "placeholder": "Enter BIS license number",
-    "prefix":"CM/L",
+    "prefix": "CM/L",
     "isRequired": false,
     "displayOrder": 4,
     "options": [],
@@ -2297,7 +2326,7 @@
     "clauseNumber": "B 30.1.2",
     "type": "text",
     "placeholder": "Enter wheel rim supplier part number",
-    "prefix":"KT",
+    "prefix": "KT",
     "isRequired": false,
     "displayOrder": 5,
     "options": [],
@@ -2383,7 +2412,7 @@
     "clauseNumber": "B 30.2.1",
     "type": "text",
     "placeholder": "Enter rear wheel rim make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 9,
     "options": [],
@@ -2402,7 +2431,7 @@
     "clauseNumber": "B 30.2.1.1",
     "type": "text",
     "placeholder": "Enter BIS license number",
-    "prefix":"CM/L",
+    "prefix": "CM/L",
     "isRequired": false,
     "displayOrder": 10,
     "options": [],
@@ -2506,7 +2535,7 @@
     "clauseNumber": "B 30.3.1",
     "type": "text",
     "placeholder": "Enter spare wheel rim make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 15,
     "options": [],
@@ -2525,7 +2554,7 @@
     "clauseNumber": "B 30.3.1.1",
     "type": "text",
     "placeholder": "Enter BIS license number",
-    "prefix":"CM/L",
+    "prefix": "CM/L",
     "isRequired": false,
     "displayOrder": 16,
     "options": [],
@@ -2758,43 +2787,43 @@
     "isActive": true
   },
   {
-  "id": "tyre-type-selection",
-  "subCategoryId": "wheel-rim",
-  "name": "tyreTypeSelection",
-  "label": "Tyre Type (Radial / Cross / Tube / Tubeless)",
-  "clauseNumber": "12.6",
-  "type": "select",
-  "placeholder": "Select tyre type (Radial / Cross / Tube / Tubeless)",
-  "isRequired": false,
-  "displayOrder": 29,
-  "options": [
-    {
-      "label": "Radial",
-      "value": "Radial",
-      "displayOrder": 1
-    },
-    {
-      "label": "Cross",
-      "value": "Cross",
-      "displayOrder": 2
-    },
-    {
-      "label": "Tube",
-      "value": "Tube",
-      "displayOrder": 3
-    },
-    {
-      "label": "Tubeless",
-      "value": "Tubeless",
-      "displayOrder": 4
-    }
-  ],
-  "validation": {},
-  "tables": [
-    "T7C-82"
-  ],
-  "isActive": true
-},
+    "id": "tyre-type-selection",
+    "subCategoryId": "wheel-rim",
+    "name": "tyreTypeSelection",
+    "label": "Tyre Type (Radial / Cross / Tube / Tubeless)",
+    "clauseNumber": "12.6",
+    "type": "select",
+    "placeholder": "Select tyre type (Radial / Cross / Tube / Tubeless)",
+    "isRequired": false,
+    "displayOrder": 29,
+    "options": [
+      {
+        "label": "Radial",
+        "value": "Radial",
+        "displayOrder": 1
+      },
+      {
+        "label": "Cross",
+        "value": "Cross",
+        "displayOrder": 2
+      },
+      {
+        "label": "Tube",
+        "value": "Tube",
+        "displayOrder": 3
+      },
+      {
+        "label": "Tubeless",
+        "value": "Tubeless",
+        "displayOrder": 4
+      }
+    ],
+    "validation": {},
+    "tables": [
+      "T7C-82"
+    ],
+    "isActive": true
+  },
   {
     "id": "tyre-type-front",
     "subCategoryId": "wheel-rim",
@@ -2852,8 +2881,7 @@
     "name": "wheelFastenersAndHubCap",
     "label": "Wheel Fastener(s) and Hub cap",
     "clauseNumber": "B34.2",
-    "type": "text",
-    "placeholder": "Enter wheel fastener and hub cap",
+    "type": "heading",
     "isRequired": false,
     "displayOrder": 1,
     "options": [],
@@ -2888,7 +2916,7 @@
     "clauseNumber": "B34.4",
     "type": "text",
     "placeholder": "Enter make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 3,
     "options": [],
@@ -2972,8 +3000,7 @@
     "name": "wheelCap",
     "label": "Wheelcap",
     "clauseNumber": "B35.2",
-    "type": "text",
-    "placeholder": "Enter wheel cap",
+    "type": "heading",
     "isRequired": false,
     "displayOrder": 8,
     "options": [],
@@ -3006,8 +3033,7 @@
     "name": "hubCap",
     "label": "Hub cap",
     "clauseNumber": "B35.4",
-    "type": "text",
-    "placeholder": "Enter hub cap",
+    "type": "heading",
     "isRequired": false,
     "displayOrder": 10,
     "options": [],
@@ -3025,7 +3051,7 @@
     "clauseNumber": "B35.5",
     "type": "text",
     "placeholder": "Enter make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 11,
     "options": [],
@@ -3093,7 +3119,7 @@
     "clauseNumber": "B3.6.3",
     "type": "text",
     "placeholder": "Enter make",
-    "prefix":"M/s",
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 2,
     "options": [],
@@ -3179,8 +3205,7 @@
     "clauseNumber": "B3.8",
     "type": "text",
     "placeholder": "Enter make",
-    "prefix":"M/s",
-    
+    "prefix": "M/s",
     "isRequired": false,
     "displayOrder": 7,
     "options": [],
