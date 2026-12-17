@@ -22,7 +22,7 @@
       "T22P2-02"
     ],
     "infoImages": [
-      "images/bus/Businfoimg.png"
+      "images/bus/Company Name as per GST.png"
     ],
     "isActive": true
   },
@@ -180,6 +180,12 @@
     "isActive": true
   },
   {
+    "label": "BOV",
+    "value": "BOV",
+    "displayOrder": 4,
+    "isActive": true
+  },
+  {
     "label": "CNG",
     "value": "cng",
     "displayOrder": 5,
@@ -242,7 +248,7 @@
     "id": "vehicle-manufacturing-plant",
     "subCategoryId": "mpd-1",
     "name": "vehicleManufacturingPlant",
-    "label": "Vehicle manufacturing plant",
+    "label": "Name and address of vehicle manufacturing plant",
     "clauseNumber": "A1.6.1",
     "type": "textarea",
     "placeholder": "Enter vehicle manufacturing plant name and address",
@@ -259,7 +265,8 @@
     "id": "engine-manufacturing-plant",
     "subCategoryId": "mpd-1",
     "name": "engineManufacturingPlant",
-    "label": "Engine manufacturing plant",
+    "label":"Name and address of engine manufacturing plant In case of imported vehicles, above details shall be supplied for importer also.",
+    "shortLabel": "Name and address of Engine manufacturing plant",
     "clauseNumber": "A1.6.2",
     "type": "textarea",
     "placeholder": "Enter engine manufacturing plant name and address",
@@ -370,7 +377,8 @@
     "id": "zab-provisional-certificate-details",
     "subCategoryId": "mpd-1",
     "name": "zabProvisionalCertificateDetails",
-    "label": "ZAB Provisional Certificate Details",
+    "label": "Details of provisional certificate issued by the Zonal Accreditation Board(ZAB), (Certificate Number and date)",
+    "shortLabel":"ZAB Provisional Certificate Details",
     "clauseNumber": "1.10.2,1.2",
     "type": "textarea",
     "placeholder": "Enter certificate number and date",
@@ -388,7 +396,8 @@
     "id": "nab-final-certificate-details",
     "subCategoryId": "mpd-1",
     "name": "nabFinalCertificateDetails",
-    "label": "NAB Final Certificate Details",
+    "label":"Details of final certificate issued by the National Accreditation Board(NAB), (Certificate Number and date)",
+    "shortLabel": "NAB Final Certificate Details",
     "clauseNumber": "1.3",
     "type": "textarea",
     "placeholder": "Enter certificate number and date",
@@ -405,7 +414,8 @@
     "id": "base-cmvr-compliance-certificate-details",
     "subCategoryId": "mpd-1",
     "name": "baseCmvrComplianceCertificateDetails",
-    "label": "Base CMVR Compliance Certificate Details",
+    "label":"Details of the base CMVR Compliance Certificate issued to the Chassis (Certificate Number and date)",
+    "shortLabel": "Base CMVR Compliance Certificate Details",
     "clauseNumber": "1.11,1.4",
     "type": "textarea",
     "placeholder": "Enter certificate number and date",
@@ -815,8 +825,7 @@
     "name": "co2ReducingTechnologiesAvailable",
     "label": "CO2 Reducing Technologies Available",
     "clauseNumber": "A3.3",
-    "type": "text",
-    "placeholder": "Enter available co2 technology",
+    "type": "heading",
     "isRequired": false,
     "displayOrder": 16,
     "options": [],
