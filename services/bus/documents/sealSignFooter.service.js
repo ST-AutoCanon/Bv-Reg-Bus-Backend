@@ -154,7 +154,7 @@ const getCellText = (cellXml) =>
     String(cellXml)
       .replace(/<w:tab\b[^>]*\/?>/g, " ")
       .replace(/<w:br\b[^>]*\/?>/g, " ")
-      .replace(/<[^>]+>/g, " "),
+      .replace(/<[^>]+>/g, ""),
   );
 
 /* -------------------------------------------------------------------------- */
@@ -952,10 +952,15 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
     const cells = getCells(rowXml);
 
     const manufacturerCellIndex = cells.findIndex((cell) => {
-      const text = getCellText(cell[0]);
+  const text = normalizeLabel(getCellText(cell[0]));
 
-      return text.includes("manufacturer");
-    });
+  console.log("[Seal & Sign][IMAGE DEBUG] Manufacturer cell:", {
+    rowIndex,
+    text,
+  });
+
+  return text.includes("manufacturer");
+});
 
     if (manufacturerCellIndex === -1) continue;
 
@@ -1406,6 +1411,62 @@ const patchOneFooter = async ({
     matchOccurrence: "first",
   });
 
+
+/* ---------------------------- SIGNATURE IMAGE ------------------------ */
+
+// Detect Manufacturer using ORIGINAL footer XML.
+// Do this before replacing the Manufacturer label with its value.
+const hasManufacturerCell = getRows(originalFooterXml).some((row) =>
+  getCells(row[0]).some((cell) => {
+    const cellText = normalizeLabel(getCellText(cell[0]));
+
+    console.log("[Seal & Sign][IMAGE DEBUG] Checking cell:", {
+      cellText,
+      containsManufacturer: cellText.includes("manufacturer"),
+    });
+
+    return cellText.includes("manufacturer");
+  }),
+);
+
+if (imagePath && hasManufacturerCell) {
+  console.log(
+    "[Seal & Sign] Inserting signature image before text replacement:",
+    {
+      imagePath,
+      hasManufacturerCell,
+    },
+  );
+
+  const relationshipId = await addImageRelationship({
+    zip,
+    footerPath,
+    imagePath,
+  });
+
+  footerXml = ensureDrawingNamespaces(footerXml);
+
+  // At this point, Manufacturer label still exists in footerXml.
+  footerXml = insertSignatureImage(
+    footerXml,
+    relationshipId,
+    footerPath,
+  );
+} else {
+  console.log("[Seal & Sign] Signature image insertion skipped:", {
+    hasImagePath: Boolean(imagePath),
+    hasManufacturerCell,
+  });
+}
+
+  /* -------- MANUFACTURER AND DESIGNATION TEXT WRAPPING -------- */
+
+  footerXml = enableManufacturerAndDesignationWrapping(footerXml);
+
+  console.log(
+    `[Seal & Sign] Manufacturer and Designation wrapping enabled: ${footerPath}`,
+  );
+
   /* ----------------------------- MANUFACTURER -------------------------- */
 
   console.log("[MANUFACTURER] Starting insertion:", {
@@ -1479,46 +1540,6 @@ const patchOneFooter = async ({
     matchOccurrence: "first",
   });
 
-  /* ---------------------------- SIGNATURE IMAGE ------------------------ */
-
-  const hasManufacturerCell = getRows(footerXml).some((row) =>
-    getCells(row[0]).some((cell) =>
-      getCellText(cell[0]).toLowerCase().includes("manufacturer"),
-    ),
-  );
-
-  if (imagePath && hasManufacturerCell) {
-    console.log("[Seal & Sign] Inserting signature image:", {
-      imagePath,
-      hasManufacturerCell,
-    });
-
-    const relationshipId = await addImageRelationship({
-      zip,
-      footerPath,
-      imagePath,
-    });
-
-    footerXml = ensureDrawingNamespaces(footerXml);
-
-    footerXml = insertSignatureImage(footerXml, relationshipId, footerPath);
-  } else {
-    console.log(
-      `[Seal & Sign] ${footerPath}: Signature image insertion skipped.`,
-      {
-        hasImagePath: Boolean(imagePath),
-        hasManufacturerCell,
-      },
-    );
-  }
-
-  /* -------- MANUFACTURER AND DESIGNATION TEXT WRAPPING -------- */
-
-  footerXml = enableManufacturerAndDesignationWrapping(footerXml);
-
-  console.log(
-    `[Seal & Sign] Manufacturer and Designation wrapping enabled: ${footerPath}`,
-  );
 
   /* ---------------------------- XML VALIDATION ------------------------- */
 
