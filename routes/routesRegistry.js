@@ -16,7 +16,7 @@ const barrelRoutes = require("./formsRoutes");
 
 const busRoutes = require("./bus/index.js").default;
 const busFormsRoutes = require("./BusformRoutes");
-
+const abbreviationRoutes = require("./bus/abbreviationRoutes.js");
 
 
 
@@ -66,6 +66,7 @@ exports.registerRoutes = async (app) => {
 
   app.use("/api/bus-documents", tableDocumentRoutes);
   app.use("/api/bus/seal-sign", sealSignRoutes);
+  app.use("/api/bus/abbreviations", abbreviationRoutes);
 
   const upload = multer({
     storage: storage,

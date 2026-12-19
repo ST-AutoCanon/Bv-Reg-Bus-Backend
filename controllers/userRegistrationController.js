@@ -416,7 +416,7 @@ exports.getRegisteredUserDetails = async (req, res) => {
     }
 
     const user = await UserProfile.findById(userId).select(
-      "firstName lastName emailId profileAddress vehicleImage",
+      "firstName lastName emailId businessName profileAddress vehicleImage",
     );
 
     if (!user) {
@@ -432,6 +432,7 @@ exports.getRegisteredUserDetails = async (req, res) => {
         firstName: user.firstName || "",
         lastName: user.lastName || "",
         email: user.emailId || "",
+        businessName: user.businessName || "",
 
         // Vehicle image path
         vehicleImage: user.vehicleImage || "",

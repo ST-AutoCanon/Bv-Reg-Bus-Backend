@@ -62,6 +62,14 @@
     "code": "TPMS",
     "displayOrder": 8,
     "isActive": true
-  }
+  },
+  {
+  "id": "production-month-year",
+  "categoryId": "production-month-year",
+  "name": "PMY-1",
+  "code": "PMY-1",
+  "displayOrder": 9,
+  "isActive": true
+}
  
 ]

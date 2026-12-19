@@ -1,0 +1,178 @@
+{
+  "metadata": {
+    "title": "Abbreviations and units extracted from vehicle technical specification fields",
+    "source": "User-provided vehicle/manufacturer specification JSON",
+    "version": "1.0",
+    "notes": [
+      "Expansions are provided for abbreviations and technical shorthand appearing in the supplied data.",
+      "Where an expansion depends on the Indian automotive regulatory context, that context is stated.",
+      "Vehicle category codes and drivetrain configurations are included as technical codes, not conventional abbreviations."
+    ]
+  },
+  "abbreviations": [
+    {
+      "term": "AIS",
+      "expansion": "Automotive Industry Standard",
+      "description": "Indian automotive technical standards; often used in the plural as AIS standards."
+    },
+    {
+      "term": "BIS",
+      "expansion": "Bureau of Indian Standards",
+      "description": "India's national standards body."
+    },
+    {
+      "term": "BOV",
+      "expansion": "Battery Operated Vehicle",
+      "description": "A vehicle powered by an electric battery."
+    },
+    {
+      "term": "CMVR",
+      "expansion": "Central Motor Vehicles Rules",
+      "description": "Indian rules governing motor vehicles."
+    },
+    {
+      "term": "CNG",
+      "expansion": "Compressed Natural Gas",
+      "description": "Natural gas stored under compression and used as vehicle fuel."
+    },
+    {
+      "term": "CO₂",
+      "expansion": "Carbon Dioxide",
+      "description": "Chemical formula appearing in the CO2-reducing technologies field."
+    },
+    {
+      "term": "E-marking",
+      "expansion": "Economic Commission for Europe (UNECE) type-approval marking",
+      "description": "A regulatory approval mark used on vehicle components; the exact approval regime depends on the applicable regulation."
+    },
+    {
+      "term": "GST",
+      "expansion": "Goods and Services Tax",
+      "description": "Indian indirect tax; referenced in the manufacturer-name image filename."
+    },
+    {
+      "term": "IS",
+      "expansion": "Indian Standard",
+      "description": "A standard published by the Bureau of Indian Standards; e.g. IS 14272."
+    },
+    {
+      "term": "LNG",
+      "expansion": "Liquefied Natural Gas",
+      "description": "Natural gas cooled into liquid form."
+    },
+    {
+      "term": "LPG",
+      "expansion": "Liquefied Petroleum Gas",
+      "description": "A fuel consisting primarily of propane and/or butane."
+    },
+    {
+      "term": "NAB",
+      "expansion": "National Accreditation Board",
+      "description": "As named in the supplied field label; the precise board/body should be confirmed against the governing certification scheme."
+    },
+    {
+      "term": "RFT",
+      "expansion": "Run-Flat Tyre",
+      "description": "A tyre designed to continue supporting the vehicle for a limited distance after loss of inflation pressure."
+    },
+    {
+      "term": "TAC",
+      "expansion": "Type Approval Certificate",
+      "description": "A vehicle/component type-approval certificate in the automotive homologation context."
+    },
+    {
+      "term": "TPMS",
+      "expansion": "Tyre Pressure Monitoring System",
+      "description": "A system that monitors tyre inflation pressure."
+    },
+    {
+      "term": "ZAB",
+      "expansion": "Zonal Accreditation Board",
+      "description": "As named in the supplied field label."
+    }
+  ],
+  "units": [
+    {
+      "term": "kg",
+      "expansion": "kilogram",
+      "description": "Unit of mass."
+    },
+    {
+      "term": "mm",
+      "expansion": "millimetre",
+      "description": "Unit of length."
+    },
+    {
+      "term": "km/h",
+      "expansion": "kilometres per hour",
+      "description": "Unit of speed."
+    },
+    {
+      "term": "kg/cm²",
+      "expansion": "kilogram-force per square centimetre",
+      "description": "Common tyre-pressure notation; technically kgf/cm²."
+    },
+    {
+      "term": "kPa",
+      "expansion": "kilopascal",
+      "description": "SI unit of pressure."
+    },
+    {
+      "term": "psi",
+      "expansion": "pounds per square inch",
+      "description": "Imperial unit of pressure."
+    },
+    {
+      "term": "CO2",
+      "expansion": "Carbon dioxide",
+      "description": "Plain-text form of the chemical formula CO₂."
+    }
+  ],
+  "technical_codes": [
+    {
+      "term": "M2",
+      "meaning": "Vehicle category M2",
+      "description": "Passenger vehicle category with more than eight seats in addition to the driver's seat and maximum mass not exceeding 5 tonnes, under the relevant vehicle classification framework."
+    },
+    {
+      "term": "M3",
+      "meaning": "Vehicle category M3",
+      "description": "Passenger vehicle category with more than eight seats in addition to the driver's seat and maximum mass exceeding 5 tonnes, under the relevant vehicle classification framework."
+    },
+    {
+      "term": "N",
+      "meaning": "Vehicle category N",
+      "description": "Motor vehicles designed and constructed primarily for the carriage of goods."
+    },
+    {
+      "term": "T",
+      "meaning": "Vehicle category T",
+      "description": "Agricultural or forestry tractors, depending on the applicable classification framework."
+    },
+    {
+      "term": "4x2",
+      "meaning": "Four-wheel vehicle with two driven wheels",
+      "description": "Drivetrain configuration."
+    },
+    {
+      "term": "4x4",
+      "meaning": "Four-wheel vehicle with four driven wheels",
+      "description": "Four-wheel drive configuration."
+    },
+    {
+      "term": "6x2",
+      "meaning": "Six-wheel vehicle with two driven wheels",
+      "description": "Drivetrain configuration."
+    },
+    {
+      "term": "6x4",
+      "meaning": "Six-wheel vehicle with four driven wheels",
+      "description": "Drivetrain configuration."
+    },
+    {
+      "term": "C1 / C2 / C3",
+      "meaning": "Tyre class categories",
+      "description": "Tyre classes referenced by AIS:142; the precise class criteria should be read from the applicable edition of the standard."
+    }
+  ]
+}
