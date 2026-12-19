@@ -9,7 +9,7 @@ import {
   syncSubmissionTables,
   getSubmissionTableProgress,
 } from "../../services/bus/tableSyncService.js";
-import UserProfile from "../../mongoSchemas/userProfileSchema.js";
+// import UserProfile from "../../mongoSchemas/userProfileSchema.js";
 /*
 |--------------------------------------------------------------------------
 | AUTHENTICATED USER HELPER
@@ -321,15 +321,21 @@ if (!userId) return;
 logDatabaseInfo();
 
 // Get the vehicle image uploaded during business registration
-const userProfile = await UserProfile.findById(userId)
-  .select("vehicleImage")
-  .lean();
+// const userProfile = await UserProfile.findById(userId)
+//   .select("vehicleImage")
+//   .lean();
 
-console.log(
-  "[Submission Debug] Registered vehicle image:",
-  userProfile?.vehicleImage || "No image uploaded"
-);
+// console.log(
+//   "[Submission Debug] Registered vehicle image:",
+//   userProfile?.vehicleImage || "No image uploaded"
+// );
 
+// Get the image uploaded from Add Request
+const vehicleImage = req.file
+  ? `/uploads/vehicleimage/${req.file.filename}`
+  : "";
+
+console.log("[Submission Debug] Uploaded vehicle image:", vehicleImage);
     let requestInfo = req.body?.requestInfo;
 
 // FormData sends JSON as a string, so parse it first.
@@ -410,7 +416,7 @@ if (!isPlainObject(requestInfo)) {
 
   // Save uploaded vehicle image
   // Use the image uploaded during business registration
-vehicleImage: userProfile?.vehicleImage || "",
+vehicleImage,
 
   values,
   status: completed ? "completed" : "draft",

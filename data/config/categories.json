@@ -35,10 +35,24 @@
     "isActive": true
   },
   {
+  "id": "production-month-year",
+  "name": "Production Month & Year",
+  "code": "PRODUCTION_MONTH_YEAR",
+  "displayOrder": 6,
+  "isActive": true
+},
+  {
   "id": "seal-sign-details",
   "name": "Seal & Signature Details",
   "code": "SEAL_SIGN_DETAILS",
-  "displayOrder": 6,
+  "displayOrder": 7,
+  "isActive": true
+},
+{
+  "id": "abbreviations",
+  "name": "Abbreviations",
+  "code": "ABBREVIATIONS",
+  "displayOrder": 8,
   "isActive": true
 }
 ]
