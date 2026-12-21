@@ -132,6 +132,32 @@ const getRawDataObject = (tableData) => {
 
   return {};
 };
+const getInflationPressureUnits = (tableData) => {
+  const data = getRawDataObject(tableData);
+
+  const unladenUnit = findValueByFieldName(
+    data,
+    "tyreInflationPressureUnladenUnit"
+  );
+
+  const ladenUnit = findValueByFieldName(
+    data,
+    "tyreInflationPressureLadenUnit"
+  );
+
+  if (DOCX_DEBUG) {
+    console.log("[T3-71][INFLATION UNITS]", {
+      unladenUnit,
+      ladenUnit,
+      dataKeys: Object.keys(data),
+    });
+  }
+
+  return {
+    unladenUnit: formatValue(unladenUnit),
+    ladenUnit: formatValue(ladenUnit),
+  };
+};
 
 /* -------------------------------------------------------------------------- */
 /* VALUE HELPERS                                                              */
@@ -838,6 +864,7 @@ const patchTable3DocumentXml = ({ documentXml, tableData, fields }) => {
   let unmappedRows = 0;
 
   const clauseFieldMap = createTable3ClauseFieldMap(fields);
+  const inflationUnits = getInflationPressureUnits(tableData);
 
   if (DOCX_DEBUG) {
     // console.log(
@@ -1020,7 +1047,22 @@ if (
     /**
      * Format only the actual answer.
      */
-    const printableValue = formatFieldValue(value, field);
+    let printableValue = formatFieldValue(value, field);
+
+// Add the selected unit to the inflation pressure values.
+if (
+  field.name.startsWith("tyreUnladenPressure") &&
+  inflationUnits.unladenUnit
+) {
+  printableValue = `${printableValue} ${inflationUnits.unladenUnit}`;
+}
+
+if (
+  field.name.startsWith("tyreLadenPressure") &&
+  inflationUnits.ladenUnit
+) {
+  printableValue = `${printableValue} ${inflationUnits.ladenUnit}`;
+}
 
     if (!printableValue) {
       missingValueRows++;

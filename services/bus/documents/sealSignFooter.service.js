@@ -896,42 +896,50 @@ const ensureDrawingNamespaces = (footerXml) => {
 /* SIGNATURE IMAGE DRAWING                                                    */
 /* -------------------------------------------------------------------------- */
 
-const createSignatureDrawing = (relationshipId, drawingId = 1) => {
-  const width = 1371600;
-  const height = 411480;
 
+const createSignatureDrawing = (relationshipId, drawingId = 1) => {
+
+  const width = 548640; // 0.6 inches
+  const height = 548640; // 0.6 inches
   return `
 <w:r>
   <w:drawing>
     <wp:inline distT="0" distB="0" distL="0" distR="0">
       <wp:extent cx="${width}" cy="${height}"/>
       <wp:effectExtent l="0" t="0" r="0" b="0"/>
-      <wp:docPr id="${drawingId}" name="Manufacturer Signature"/>
+
+      <wp:docPr id="${drawingId}" name="Manufacturer Seal"/>
+
       <wp:cNvGraphicFramePr>
         <a:graphicFrameLocks noChangeAspect="1"/>
       </wp:cNvGraphicFramePr>
+
       <a:graphic>
         <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
           <pic:pic>
             <pic:nvPicPr>
-              <pic:cNvPr id="${drawingId}" name="Manufacturer Signature"/>
+              <pic:cNvPr id="${drawingId}" name="Manufacturer Seal"/>
               <pic:cNvPicPr/>
             </pic:nvPicPr>
+
             <pic:blipFill>
               <a:blip r:embed="${relationshipId}"/>
               <a:stretch>
                 <a:fillRect/>
               </a:stretch>
             </pic:blipFill>
+
             <pic:spPr>
               <a:xfrm>
                 <a:off x="0" y="0"/>
                 <a:ext cx="${width}" cy="${height}"/>
               </a:xfrm>
+
               <a:prstGeom prst="rect">
                 <a:avLst/>
               </a:prstGeom>
             </pic:spPr>
+
           </pic:pic>
         </a:graphicData>
       </a:graphic>
@@ -939,6 +947,55 @@ const createSignatureDrawing = (relationshipId, drawingId = 1) => {
   </w:drawing>
 </w:r>`.trim();
 };
+
+
+const centerSignatureCell = (cellXml) => {
+  let updatedCell = cellXml;
+
+  // Center the paragraph containing the image.
+  updatedCell = updatedCell.replace(
+    /<w:p\b[^>]*>[\s\S]*?<\/w:p>/g,
+    (paragraphXml) => {
+      if (/<w:pPr\b[^>]*>/.test(paragraphXml)) {
+        if (/<w:jc\b[^>]*\/>/.test(paragraphXml)) {
+          return paragraphXml.replace(
+            /<w:jc\b[^>]*\/>/,
+            '<w:jc w:val="center"/>',
+          );
+        }
+
+        return paragraphXml.replace(
+          /<w:pPr\b[^>]*>/,
+          '$&<w:jc w:val="center"/>',
+        );
+      }
+
+      return paragraphXml.replace(
+        /<w:p\b([^>]*)>/,
+        '<w:p$1><w:pPr><w:jc w:val="center"/></w:pPr>',
+      );
+    },
+  );
+
+  // Vertically center the image inside its table cell.
+  if (/<w:tcPr\b[^>]*>/.test(updatedCell)) {
+    if (/<w:vAlign\b[^>]*\/>/.test(updatedCell)) {
+      updatedCell = updatedCell.replace(
+        /<w:vAlign\b[^>]*\/>/,
+        '<w:vAlign w:val="center"/>',
+      );
+    } else {
+      updatedCell = updatedCell.replace(
+        /<\/w:tcPr>/,
+        '<w:vAlign w:val="center"/></w:tcPr>',
+      );
+    }
+  }
+
+  return updatedCell;
+};
+
+
 
 const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
   const rows = getRows(footerXml);
@@ -951,16 +1008,17 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
     const rowXml = rows[rowIndex][0];
     const cells = getCells(rowXml);
 
+    // Find Manufacturer cell.
     const manufacturerCellIndex = cells.findIndex((cell) => {
-  const text = normalizeLabel(getCellText(cell[0]));
+      const text = normalizeLabel(getCellText(cell[0]));
 
-  console.log("[Seal & Sign][IMAGE DEBUG] Manufacturer cell:", {
-    rowIndex,
-    text,
-  });
+      console.log("[Seal & Sign][IMAGE DEBUG] Manufacturer cell:", {
+        rowIndex,
+        text,
+      });
 
-  return text.includes("manufacturer");
-});
+      return text.includes("manufacturer");
+    });
 
     if (manufacturerCellIndex === -1) continue;
 
@@ -968,6 +1026,7 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
       `[Seal & Sign] ${footerPath}: Manufacturer found in row ${rowIndex}, column ${manufacturerCellIndex}.`,
     );
 
+    // Signature image is placed in the next row.
     const nextRow = rows[rowIndex + 1];
 
     if (!nextRow) {
@@ -992,6 +1051,7 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
 
     const signatureCellXml = signatureCell[0];
 
+    // Prevent duplicate image insertion.
     if (signatureCellXml.includes(relationshipId)) {
       console.log(
         `[Seal & Sign] ${footerPath}: Signature image already exists.`,
@@ -1005,10 +1065,57 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
 
     let updatedCellXml;
 
+    /* -------------------------------------------------------------- */
+    /* CENTER IMAGE PARAGRAPH                                         */
+    /* -------------------------------------------------------------- */
+
+    const centerImageParagraph = (paragraphXml) => {
+      let updated = paragraphXml;
+
+      if (/<w:pPr\b[^>]*>[\s\S]*?<\/w:pPr>/.test(updated)) {
+        updated = updated.replace(/<w:pPr\b[^>]*>[\s\S]*?<\/w:pPr>/, (pPr) => {
+          let result = pPr;
+
+          // Remove existing paragraph indentation.
+          result = result.replace(/<w:ind\b[^>]*\/>/g, "");
+
+          // Remove existing tab stops that can shift the image.
+          result = result.replace(/<w:tabs\b[^>]*>[\s\S]*?<\/w:tabs>/g, "");
+
+          // Remove existing justification.
+          result = result.replace(/<w:jc\b[^>]*\/>/g, "");
+
+          // Add clean center alignment.
+          result = result.replace(
+            /<\/w:pPr>/,
+            '<w:ind w:left="0" w:right="0" w:firstLine="0"/>' +
+              '<w:jc w:val="center"/>' +
+              "</w:pPr>",
+          );
+
+          return result;
+        });
+      } else {
+        updated = updated.replace(
+          /(<w:p\b[^>]*>)/,
+          "$1<w:pPr>" +
+            '<w:ind w:left="0" w:right="0" w:firstLine="0"/>' +
+            '<w:jc w:val="center"/>' +
+            "</w:pPr>",
+        );
+      }
+
+      return updated;
+    };
+    /* -------------------------------------------------------------- */
+    /* INSERT IMAGE                                                   */
+    /* -------------------------------------------------------------- */
+
     if (paragraphs.length > 0) {
       const paragraphXml = paragraphs[0][0];
 
-      const updatedParagraph = paragraphXml.replace(
+      // Insert drawing into the existing paragraph.
+      let updatedParagraph = paragraphXml.replace(
         /<\/w:p>\s*$/,
         `${drawing}</w:p>`,
       );
@@ -1021,16 +1128,50 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
         return footerXml;
       }
 
+      // Center image horizontally.
+      updatedParagraph = centerImageParagraph(updatedParagraph);
+
+      // Replace only the image paragraph.
       updatedCellXml =
         signatureCellXml.slice(0, paragraphs[0].index) +
         updatedParagraph +
         signatureCellXml.slice(paragraphs[0].index + paragraphXml.length);
     } else {
+      // Create a new centered paragraph if the cell is empty.
       updatedCellXml = signatureCellXml.replace(
         /<\/w:tc>\s*$/,
-        `<w:p>${drawing}</w:p></w:tc>`,
+        `<w:p>
+          <w:pPr>
+            <w:jc w:val="center"/>
+          </w:pPr>
+          ${drawing}
+        </w:p></w:tc>`,
       );
     }
+
+    /* -------------------------------------------------------------- */
+    /* CENTER IMAGE CELL VERTICALLY                                   */
+    /* -------------------------------------------------------------- */
+
+    // Apply vertical alignment to the cell without changing
+    // horizontal alignment of other paragraphs.
+    if (/<w:tcPr\b[^>]*>[\s\S]*?<\/w:tcPr>/.test(updatedCellXml)) {
+      if (/<w:vAlign\b[^>]*\/>/.test(updatedCellXml)) {
+        updatedCellXml = updatedCellXml.replace(
+          /<w:vAlign\b[^>]*\/>/,
+          '<w:vAlign w:val="center"/>',
+        );
+      } else {
+        updatedCellXml = updatedCellXml.replace(
+          /<\/w:tcPr>/,
+          '<w:vAlign w:val="center"/></w:tcPr>',
+        );
+      }
+    }
+
+    /* -------------------------------------------------------------- */
+    /* VALIDATE CELL                                                  */
+    /* -------------------------------------------------------------- */
 
     if (updatedCellXml === signatureCellXml) {
       console.warn(
@@ -1040,19 +1181,29 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
       return footerXml;
     }
 
+    // Replace signature cell in its row.
     const updatedRowXml =
       nextRowXml.slice(0, signatureCell.index) +
       updatedCellXml +
       nextRowXml.slice(signatureCell.index + signatureCellXml.length);
 
+    // Replace row in footer XML.
     const updatedFooterXml =
       footerXml.slice(0, nextRow.index) +
       updatedRowXml +
       footerXml.slice(nextRow.index + nextRowXml.length);
 
     console.log(
-      `[Seal & Sign] ${footerPath}: Signature image inserted successfully.`,
+      `[Seal & Sign] ${footerPath}: Signature image inserted and centered successfully.`,
     );
+
+    console.log("[Seal & Sign][IMAGE ALIGNMENT]", {
+      horizontalAlignment: "center",
+      leftSpacing: "equal",
+      rightSpacing: "equal",
+      verticalAlignment: "center",
+      manufacturerColumn: manufacturerCellIndex,
+    });
 
     return updatedFooterXml;
   }
@@ -1061,6 +1212,7 @@ const insertSignatureImage = (footerXml, relationshipId, footerPath) => {
 
   return footerXml;
 };
+
 
 /* -------------------------------------------------------------------------- */
 /* PATCH ONE FOOTER                                                           */

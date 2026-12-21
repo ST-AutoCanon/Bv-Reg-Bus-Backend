@@ -166,6 +166,7 @@ const buildEmptyForm = () => {
 
 
 
+
 const mergeFormValues = (target, incoming) => {
   if (!isPlainObject(incoming)) return;
 
@@ -175,7 +176,7 @@ const mergeFormValues = (target, incoming) => {
     const subCategoryId = field.subCategoryId;
     const fieldName = field.name;
 
-    // Support both nested values and flat incoming field values.
+    // Support nested and flat incoming field values.
     const incomingSubCategory = isPlainObject(incoming[subCategoryId])
       ? incoming[subCategoryId]
       : incoming;
@@ -184,7 +185,7 @@ const mergeFormValues = (target, incoming) => {
       target[subCategoryId] = {};
     }
 
-    // Merge the normal field value.
+    // Save the normal field value.
     if (
       Object.prototype.hasOwnProperty.call(
         incomingSubCategory,
@@ -193,6 +194,19 @@ const mergeFormValues = (target, incoming) => {
     ) {
       target[subCategoryId][fieldName] =
         incomingSubCategory[fieldName];
+    }
+
+    // Save the text entered when the dropdown selection is Other.
+    const otherFieldKey = `${fieldName}Other`;
+
+    if (
+      Object.prototype.hasOwnProperty.call(
+        incomingSubCategory,
+        otherFieldKey
+      )
+    ) {
+      target[subCategoryId][otherFieldKey] =
+        incomingSubCategory[otherFieldKey];
     }
 
     // Preserve Base and all four variants.
@@ -217,6 +231,7 @@ const mergeFormValues = (target, incoming) => {
     }
   }
 };
+
 
 
 /*
