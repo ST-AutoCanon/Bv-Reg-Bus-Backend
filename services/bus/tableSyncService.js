@@ -153,6 +153,18 @@ const buildTableData = (values, modelKey) => {
 
     const normalValue = sourceValues[fieldName];
     const baseValue = sourceValues[`${fieldName}_base`];
+    // Preserve the text entered when the selected option is Other.
+const otherFieldName = `${fieldName}Other`;
+
+if (
+  Object.prototype.hasOwnProperty.call(
+    sourceValues,
+    otherFieldName
+  )
+) {
+  tableData[subCategoryId][otherFieldName] =
+    sourceValues[otherFieldName];
+}
 
     // Find every dynamically generated variant key.
     const variantEntries = Object.entries(sourceValues).filter(
