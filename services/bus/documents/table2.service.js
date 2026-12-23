@@ -365,7 +365,12 @@ const createTable2ClauseFieldMap = (fields = []) => {
 /* FIND VALUE FOR CLAUSE                                                       */
 /* -------------------------------------------------------------------------- */
 
-const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
+
+const getValueForClause = ({
+  tableData,
+  clauseNumber,
+  clauseFieldMap,
+}) => {
   const normalizedClause = normalizeClauseNumber(clauseNumber);
 
   if (!normalizedClause) {
@@ -380,8 +385,39 @@ const getValueForClause = ({ tableData, clauseNumber, clauseFieldMap }) => {
 
   const data = getRawDataObject(tableData);
 
+  // Retrieve values from the exact subcategory.
+  if (field.subCategoryId) {
+    const subCategoryData = data[field.subCategoryId];
+
+    if (!subCategoryData || typeof subCategoryData !== "object") {
+      console.warn("[DOCX] Subcategory data not found:", {
+        clause: normalizedClause,
+        field: field.name,
+        subCategoryId: field.subCategoryId,
+      });
+
+      return undefined;
+    }
+
+    const value = findValueByFieldName(
+      subCategoryData,
+      field.name
+    );
+
+    console.log("[DOCX] Scoped field lookup:", {
+      clause: normalizedClause,
+      field: field.name,
+      subCategoryId: field.subCategoryId,
+      value,
+    });
+
+    return value;
+  }
+
+  // Keep existing behavior for fields without subCategoryId.
   return findValueByFieldName(data, field.name);
 };
+
 
 /* -------------------------------------------------------------------------- */
 /* CREATE VALUE PARAGRAPH                                                      */
