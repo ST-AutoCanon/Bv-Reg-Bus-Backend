@@ -152,18 +152,25 @@ const buildTableData = (values, modelKey) => {
     const sourceValues = values?.[subCategoryId] ?? {};
 
     const normalValue = sourceValues[fieldName];
-    const baseValue = sourceValues[`${fieldName}_base`];
-    // Preserve the text entered when the selected option is Other.
-const otherFieldName = `${fieldName}Other`;
+const baseValue = sourceValues[`${fieldName}_base`];
 
-if (
-  Object.prototype.hasOwnProperty.call(
-    sourceValues,
-    otherFieldName
-  )
-) {
-  tableData[subCategoryId][otherFieldName] =
-    sourceValues[otherFieldName];
+// Get the user-entered value when Other is selected.
+const otherFieldName = `${fieldName}Other`;
+const otherValue = sourceValues[otherFieldName];
+
+const isOtherSelected = /^others?$/i.test(
+  String(normalValue ?? "").trim()
+);
+
+// Use the custom text as the main document value.
+const finalValue =
+  isOtherSelected && !isEmptyValue(otherValue)
+    ? otherValue
+    : normalValue;
+
+// Preserve the original Other text separately.
+if (!isEmptyValue(otherValue)) {
+  tableData[subCategoryId][otherFieldName] = otherValue;
 }
 
     // Find every dynamically generated variant key.
@@ -174,14 +181,14 @@ if (
     if (variantEntries.length > 0) {
       // Preserve the base value for compatibility with existing consumers.
       tableData[subCategoryId][fieldName] =
-        baseValue ?? normalValue ?? "";
+  baseValue ?? finalValue ?? "";
 
       // Preserve every variant, not just variant1 and variant2.
       for (const [key, value] of variantEntries) {
         tableData[subCategoryId][key] = value;
       }
     } else {
-      tableData[subCategoryId][fieldName] = normalValue ?? "";
+      tableData[subCategoryId][fieldName] = finalValue ?? "";
     }
 
     clauseNumbers[subCategoryId][fieldName] = mappings.map((mapping) => ({
