@@ -1254,17 +1254,20 @@ function patchMonthYearTable(tableXml, section) {
 /* VDS CODE / CHASSIS NUMBER                                                  */
 /* -------------------------------------------------------------------------- */
 
+
 function getVdsCode(section, suffix) {
+  // First priority: explicitly entered code
   const explicitValue = valueOf(section, `value${suffix}`);
 
   if (hasValue(explicitValue)) {
     return explicitValue;
   }
 
+  // Fallback for Diesel
   if (suffix === "Fourth") {
-    const type = valueOf(section, "vdsTypeFourth").toLowerCase();
+    const type = valueOf(section, "vdsTypeFourth").toLowerCase().trim();
 
-    if (type === "disel" || type === "diesel") {
+    if (type === "diesel" || type === "disel") {
       return "A";
     }
   }
@@ -1273,23 +1276,52 @@ function getVdsCode(section, suffix) {
 }
 
 function buildChassisNumber(section) {
+  // Use manually entered chassis number if available
   const manuallyEntered = valueOf(section, "chassisNumber");
 
   if (hasValue(manuallyEntered)) {
-    return manuallyEntered.replace(/^#+|#+$/g, "");
+    return `#${manuallyEntered.replace(/^#+|#+$/g, "")}#`;
   }
 
-  const parts = [valueOf(section, "wmiCode")];
+  // WMI Code
+  const wmiCode = valueOf(section, "wmiCode");
 
-  for (const suffix of VDS_SUFFIXES) {
-    parts.push(getVdsCode(section, suffix));
-  }
+  // VDS characters
+  const vdsCode = VDS_SUFFIXES.map((suffix) =>
+    getVdsCode(section, suffix),
+  ).join("");
 
-  parts.push(valueOf(section, "wmiExtensionCode"));
-  parts.push(valueOf(section, "serialNumber"));
+  // WMI Extension
+  const extension = valueOf(section, "wmiExtensionCode");
 
-  return parts.map((part) => String(part ?? "").trim()).join("");
+  // Production Serial
+  const serial = valueOf(section, "serialNumber");
+
+  // Combine all sections
+  const chassisNumber = wmiCode + vdsCode + extension + serial;
+
+  return chassisNumber ? `#${chassisNumber}#` : "";
 }
+
+
+// function buildChassisNumber(section) {
+//   const manuallyEntered = valueOf(section, "chassisNumber");
+
+//   if (hasValue(manuallyEntered)) {
+//     return manuallyEntered.replace(/^#+|#+$/g, "");
+//   }
+
+//   const parts = [valueOf(section, "wmiCode")];
+
+//   for (const suffix of VDS_SUFFIXES) {
+//     parts.push(getVdsCode(section, suffix));
+//   }
+
+//   parts.push(valueOf(section, "wmiExtensionCode"));
+//   parts.push(valueOf(section, "serialNumber"));
+
+//   return parts.map((part) => String(part ?? "").trim()).join("");
+// }
 
 function patchVdsTable(tableXml, section) {
   const rows = getRows(tableXml);
@@ -1536,6 +1568,71 @@ function patchManufacturerTable(tableXml, manufacturerValue) {
 
 
 
+
+/* -------------------------------------------------------------------------- */
+/* CHASSIS NUMBER PLACEHOLDER REPLACEMENT                                     */
+/* -------------------------------------------------------------------------- */
+
+function patchChassisNumberParagraph(documentXml, chassisNumber) {
+  if (!hasValue(chassisNumber)) {
+    return documentXml;
+  }
+
+  let replaced = false;
+
+  const updatedXml = documentXml.replace(
+    /<w:p\b[\s\S]*?<\/w:p>/g,
+    (paragraphXml) => {
+      if (
+        !paragraphXml.includes("Example of Chassis No.") ||
+        !paragraphXml.includes("##")
+      ) {
+        return paragraphXml;
+      }
+
+      const updatedParagraph = paragraphXml.replace(
+        /<w:t([^>]*)>([\s\S]*?)<\/w:t>/g,
+        (match, attributes, content) => {
+          if (replaced) return match;
+
+          const decodedContent = decodeXml(content);
+
+          if (!decodedContent.includes("##")) {
+            return match;
+          }
+
+          replaced = true;
+
+          const updatedText = decodedContent.replace(
+            /##/g,
+            chassisNumber
+          );
+
+          return `<w:t${attributes}>${escapeXml(updatedText)}</w:t>`;
+        }
+      );
+
+      return updatedParagraph;
+    }
+  );
+
+  if (DEBUG) {
+    console.log("[DOCX][T11][CHASSIS PLACEHOLDER]", {
+      replaced,
+      chassisNumber,
+    });
+  }
+
+  if (!replaced) {
+    console.warn(
+      "[DOCX][T11] Chassis number placeholder ## was not found"
+    );
+  }
+
+  return updatedXml;
+}
+
+
 function patchDocumentXml(documentXml, section, tableData, fields = []) {
   let patchedXml = documentXml;
 
@@ -1569,14 +1666,21 @@ function patchDocumentXml(documentXml, section, tableData, fields = []) {
 
   const chassisNumber = buildChassisNumber(section);
 
-  if (hasValue(chassisNumber)) {
-    const markedNumber = `#${chassisNumber.replace(/^#+|#+$/g, "")}#`;
+  // if (hasValue(chassisNumber)) {
+  //   const markedNumber = `#${chassisNumber.replace(/^#+|#+$/g, "")}#`;
 
-    patchedXml = patchedXml.replace(
-      /<w:t([^>]*)>##<\/w:t>/,
-      `<w:t$1>${escapeXml(markedNumber)}</w:t>`,
-    );
-  }
+  //   patchedXml = patchedXml.replace(
+  //     /<w:t([^>]*)>##<\/w:t>/,
+  //     `<w:t$1>${escapeXml(markedNumber)}</w:t>`,
+  //   );
+  // }
+
+
+const markedNumber = hasValue(chassisNumber)
+  ? `#${chassisNumber.replace(/^#+|#+$/g, "")}#`
+  : "";
+
+patchedXml = patchChassisNumberParagraph(patchedXml, markedNumber);
 
   patchedXml = patchEngineNumberParagraph(patchedXml, section);
 

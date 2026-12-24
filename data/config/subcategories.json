@@ -70,6 +70,14 @@
   "code": "PMY-1",
   "displayOrder": 9,
   "isActive": true
-}
+},
+{
+    "id": "bod-1",
+    "categoryId": "battery-operated-details",
+    "name": "BOD-1",
+    "code": "BOD-1",
+    "displayOrder": 10,
+    "isActive": true
+  }
  
 ]
