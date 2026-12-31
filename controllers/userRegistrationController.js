@@ -244,9 +244,13 @@ exports.newUserRegistration = async (req, res, next) => {
       vehicleType: request.vehicleType,
 
       // Save uploaded vehicle image path
-      vehicleImage: req.file
-        ? `/uploads/vehicleimage/${req.file.filename}`
-        : "",
+      vehicleImage: req.files?.vehicleImage?.[0]
+  ? `/uploads/vehicleimage/${req.files.vehicleImage[0].filename}`
+  : "",
+
+profilePhoto: req.files?.profilePhoto?.[0]
+  ? `/uploads/profile/${req.files.profilePhoto[0].filename}`
+  : "",
 
       businessDescription: request.businessDescription,
 
@@ -416,7 +420,7 @@ exports.getRegisteredUserDetails = async (req, res) => {
     }
 
     const user = await UserProfile.findById(userId).select(
-      "firstName lastName emailId businessName profileAddress vehicleImage",
+      "firstName lastName emailId businessName profileAddress vehicleImage  profilePhoto" ,
     );
 
     if (!user) {
@@ -436,6 +440,7 @@ exports.getRegisteredUserDetails = async (req, res) => {
 
         // Vehicle image path
         vehicleImage: user.vehicleImage || "",
+        profilePhoto: user.profilePhoto || "",
 
         contact: user.profileAddress?.contact || "",
         alternateContact: user.profileAddress?.alternateContact || "",

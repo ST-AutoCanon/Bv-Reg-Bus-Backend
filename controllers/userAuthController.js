@@ -175,7 +175,8 @@ exports.signin = async (req, res) => {
       // console.log(`User sign-in success with username: ${matchedUsername}`);
       // console.log(`User sign-in success with username: ${username}`);
      
-      const { _id, role, status, businessName } = user;
+      const { _id, role, status, businessName,vehicleType,
+      profilePhoto, } = user;
 
 
       const tokenBody = {
@@ -185,6 +186,8 @@ exports.signin = async (req, res) => {
         role,
         status,
         businessName,
+         vehicleType,
+      profilePhoto: profilePhoto || "",
       };
       const accessToken = jwt.sign({ tokenBody }, ACCESS_TOKEN_SECRET, { expiresIn: "30m" });
 
@@ -193,6 +196,7 @@ exports.signin = async (req, res) => {
         accessToken,
         userStatus: status,
         vehicleType: user.vehicleType,
+        profilePhoto,
       });
     } else {
       return res.status(200).json({
