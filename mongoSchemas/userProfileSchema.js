@@ -59,6 +59,10 @@ const userProfileSchema = mongoose.Schema(
   type: String,
   default: "",
 },
+profilePhoto: {
+  type: String,
+  default: "",
+},
     businessDescription: {
       type: String,
     },

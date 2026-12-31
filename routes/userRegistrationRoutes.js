@@ -8,11 +8,14 @@ const uploadVehicleImage = require("../middleware/uploadVehicleImage");
 const router = express.Router()
 
 router
-    .route("/newUserRegistration")
-    .post(
-        uploadVehicleImage.single("vehicleImage"),
-        userRegistrationController.newUserRegistration
-    );
+  .route("/newUserRegistration")
+  .post(
+    uploadVehicleImage.fields([
+      { name: "vehicleImage", maxCount: 1 },
+      { name: "profilePhoto", maxCount: 1 },
+    ]),
+    userRegistrationController.newUserRegistration
+  );
 
 router
     .route("/searchUserRegistrations")

@@ -1,21 +1,33 @@
+
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
-const uploadDir = path.join(__dirname, "../uploads/vehicleimage");
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
+    let uploadDir;
+
+    if (file.fieldname === "vehicleImage") {
+      uploadDir = path.join(__dirname, "../uploads/vehicleimage");
+    } else if (file.fieldname === "profilePhoto") {
+      uploadDir = path.join(__dirname, "../uploads/profile");
+    } else {
+      return cb(new Error("Invalid image field"));
+    }
+
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+
     cb(null, uploadDir);
   },
 
   filename: (req, file, cb) => {
+    const prefix =
+      file.fieldname === "profilePhoto" ? "profile" : "vehicle";
+
     const uniqueName =
-      `vehicle-${Date.now()}-${Math.round(Math.random() * 1e9)}` +
+      `${prefix}-${Date.now()}-${Math.round(Math.random() * 1e9)}` +
       path.extname(file.originalname).toLowerCase();
 
     cb(null, uniqueName);
@@ -36,7 +48,7 @@ const uploadVehicleImage = multer({
   storage,
   fileFilter,
   limits: {
-    files: 1,
+    files: 2,
     fileSize: 5 * 1024 * 1024,
   },
 });
