@@ -1,2 +1,6 @@
 node_modules/
 .env
+# Uploaded user files
+uploads/profile/
+uploads/seal-sign/
+uploads/vehicleimage/
